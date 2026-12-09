@@ -40,6 +40,24 @@ analysis and the results in a job interview. Every choice is justified and track
 7. **One step at a time,** in the order of `docs/ROADMAP.md`. A new model only after the
    baseline is measured.
 
+## Coding behaviour
+
+Adapted from [andrej-karpathy-skills/CLAUDE.md](https://github.com/multica-ai/andrej-karpathy-skills/blob/main/CLAUDE.md).
+These rules prefer care over speed. For trivial tasks, use judgment.
+
+- **Think before coding.** State assumptions explicitly. If a request has more than one
+  interpretation, show them; do not choose silently. If something is unclear, stop and ask.
+  If a simpler approach exists, say so.
+- **Simplicity first.** Write the minimum code that solves the task. No features, abstractions,
+  configuration options or error handling that the task does not need. If 200 lines can be 50,
+  rewrite them. Test: "Would a senior engineer call this overcomplicated?"
+- **Surgical changes.** Every changed line must trace to the current task. Do not reformat or
+  refactor code that works. Match the existing style. Remove only the imports, variables and
+  functions that your own change made unused. Report unrelated dead code; do not delete it.
+- **Goal-driven execution.** Turn each task into a check that can pass or fail:
+  a bug fix starts with a test that reproduces the bug; a refactor keeps all tests passing.
+  Write the step plan as `1. [step] → verify: [check]`.
+
 ## Validation rules
 
 - Splits are always temporal. Never shuffle. No information from the future (leakage).
