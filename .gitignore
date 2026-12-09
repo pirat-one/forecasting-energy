@@ -1,0 +1,18 @@
+# Data: raw and processed data are reproducible with documented commands (ADR 0003, ADR 0007)
+data/raw/
+data/processed/
+
+# Secrets: the ENTSO-E token lives only in .env
+.env
+
+# Python and tooling
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Experiment tracking (extension 1)
+mlruns/
+mlartifacts/

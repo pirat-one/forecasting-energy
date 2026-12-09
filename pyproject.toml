@@ -1,0 +1,40 @@
+[project]
+name = "forecasting-energy"
+version = "0.1.0"
+description = "Day-ahead forecasting of electricity load and prices in the DE-LU bidding zone (SMARD data)."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "holidays",
+    "lightgbm",
+    "matplotlib",
+    "numpy",
+    "pandas",
+    "pyarrow",
+    "requests",
+    "scikit-learn",
+    "skforecast",
+    "statsmodels",
+]
+
+[dependency-groups]
+dev = [
+    "ipykernel",
+    "pytest",
+    "ruff",
+]
+
+[tool.uv]
+# The project is run from the repository root (`uv run python -m src...`); it is not installed as a package.
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

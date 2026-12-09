@@ -1,0 +1,52 @@
+# Roadmap
+
+One step at a time, in this order. A step is **done** when its code is committed, the docs are
+current and `LEARNING_LOG.md` has an entry. Suggested session breaks are marked with ⏸.
+
+## Step 0 — Repository skeleton ✅
+Structure, environment, CI, ADRs 0001–0010, docs. ⏸ *New session.*
+
+## Part 1 — Load forecasting (DE, SMARD series 410)
+
+1. **Data** — Reproducible download in `src/data/`, raw files in `data/raw/`, manifest with checksums.
+   Checks: period coverage, idempotent re-run, 61,368 expected hours, licence, 15-minute price issue. ⏸
+2. **EDA** (`notebooks/01_eda_load.ipynb`) — Gaps, duplicates, DST, outliers, daily/weekly/yearly
+   seasonality, regime changes (COVID 2020, energy crisis 2022). ⏸
+3. **Preparation** — Cleaning to `data/processed/`, calendar features, lags valid at the cut-off,
+   holidays, CSV sample.
+4. **Baselines** — Naive, seasonal naive 24 h and 168 h. MAE, RMSE, MASE. ⏸
+5. **Models** — Linear regression with lags → gradient boosting (LightGBM) → statistical models
+   (statsmodels). Each must beat the baseline. *Possible subagent: hyperparameter search.* ⏸
+6. **Validation** — Rolling-origin backtest with the cut-off at 12:00 D−1. No shuffle, no leakage.
+7. **Results** — Metrics table, error plots, residual analysis, README section. ⏸
+
+## Part 2 — Day-ahead price forecasting (DE-LU, SMARD series 4169)
+
+Same steps 1–7. Exogenous features: published wind and solar forecasts (122, 123, 125, 5097) and
+the Part 1 load forecast. Never actual generation values (ADR 0002). No MAPE.
+
+## Part 3 — Generalisation to Italy (ENTSO-E, short)
+
+Add `src/data/entsoe.py` with the common schema (ADR 0005). Token in `.env` only. Run the same
+pipeline on Italian load and a zonal price. Question: does the method work in a different market?
+
+## Extension 1 — ML Engineering
+
+- Replace the body of `log_result()` with MLflow (ADR 0010).
+- Docker image and a daily batch forecast job (scheduled GitHub Actions).
+- **Multi-series deep-learning experiment.** Question: does one global model for ~15 European
+  bidding zones beat one model per zone? Data: SMARD day-ahead prices of ~15 zones
+  (~900,000 rows). Models with the same backtest: seasonal naive; LightGBM per zone; global
+  LightGBM (`ForecasterRecursiveMultiSeries`); global RNN (`ForecasterRnn`). CPU only.
+  Term to use: "multi-series / global forecasting" (not "big data").
+  *Possible subagent: the 15-zone runs.*
+
+## Extension 2 — Analytics Engineering + Data Analysis
+
+- dbt with DuckDB: staging and mart models with dbt tests, built on the processed data.
+- Power BI report (owner builds it on Windows) in Power BI Project format (`.pbip`), reviewed
+  through git diffs. Topics: renewable share, negative-price hours, forecast error by hour.
+
+## Not planned (documented only)
+
+- Spark and Kafka: a README section "How this design scales" explains them at concept level.
