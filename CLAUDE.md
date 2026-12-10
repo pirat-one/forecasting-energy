@@ -39,6 +39,13 @@ analysis and the results in a job interview. Every choice is justified and track
    one interview question about this step.
 7. **One step at a time,** in the order of `docs/ROADMAP.md`. A new model only after the
    baseline is measured.
+8. **End of step or task: study notes for the owner's Obsidian** (in chat only, not in the repo):
+   - A numbered **summary list**. Each item has a few explanatory words about its purpose.
+     For a choice, write "Choice: X, because Y" in simple words.
+   - Explain each acronym the first time it appears.
+   - A **Mermaid flowchart** whose boxes use the same numbers as the list. Maximum about
+     12–15 boxes per diagram; if the step is larger, make two small diagrams.
+   - 2–3 **interview questions** about the step, each with a short model answer.
 
 ## Coding behaviour
 
