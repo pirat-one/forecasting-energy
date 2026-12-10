@@ -8,7 +8,7 @@ Structure, environment, CI, ADRs 0001–0010, docs. ⏸ *New session.*
 
 ## Part 1 — Load forecasting (DE, SMARD series 410)
 
-1. **Data** — Reproducible download in `src/data/`, raw files in `data/raw/`, manifest with checksums.
+1. **Data** ✅ — Reproducible download in `src/data/`, raw files in `data/raw/`, manifest with checksums.
    Checks: period coverage, idempotent re-run, 61,368 expected hours, licence, 15-minute price issue. ⏸
 2. **EDA** (`notebooks/01_eda_load.ipynb`) — Gaps, duplicates, DST, outliers, daily/weekly/yearly
    seasonality, regime changes (COVID 2020, energy crisis 2022). ⏸
@@ -22,13 +22,18 @@ Structure, environment, CI, ADRs 0001–0010, docs. ⏸ *New session.*
 
 ## Part 2 — Day-ahead price forecasting (DE-LU, SMARD series 4169)
 
-Same steps 1–7. Exogenous features: published wind and solar forecasts (122, 123, 125, 5097) and
+Same steps 1–7. Exogenous features: published generation forecasts (122 total, 123 wind onshore,
+3791 wind offshore, 125 solar, 5097 wind + solar) and
 the Part 1 load forecast. Never actual generation values (ADR 0002). No MAPE.
+**First decision of Part 2:** SMARD forecasts are published at 18:00 D−1, after the 12:00 cut-off
+(ADR 0003). Choose how to treat them before using them.
 
 ## Part 3 — Generalisation to Italy (ENTSO-E, short)
 
 Add `src/data/entsoe.py` with the common schema (ADR 0005). Token in `.env` only. Run the same
 pipeline on Italian load and a zonal price. Question: does the method work in a different market?
+**Check first:** which per-fuel generation data ENTSO-E has (e.g. nuclear, for a base-load analysis
+like France), and whether each series is a forecast (valid feature) or only actual values (ADR 0002).
 
 ## Extension 1 — ML Engineering
 
