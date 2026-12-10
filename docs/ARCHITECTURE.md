@@ -1,11 +1,12 @@
 # Architecture
 
-Status: step 0 (skeleton). Update this file at every structure change.
+Status: step 1 (data download done). Update this file at every structure change.
 
 ## Data flow (planned)
 
 ```
-SMARD API ──► src/data/smard.py ──► data/raw/smard/*.json  (unchanged, + manifest.csv)
+SMARD API ──► src/data/smard.py ──► data/raw/smard/{id}_{region}_hour/*.json  (one file per week, unchanged)
+                                     └─► data/raw/smard/manifest.csv  (sha256 per file, ADR 0011)
                                          │
                                          ▼
                  src/data (loader) ──► common schema (UTC index, standard columns)
@@ -21,7 +22,7 @@ SMARD API ──► src/data/smard.py ──► data/raw/smard/*.json  (unchange
 
 | Path | Content | In git |
 |---|---|---|
-| `src/data/` | Download and load modules, one per source (ADR 0005) | Yes |
+| `src/data/` | Download and load modules, one per source (ADR 0005). `smard.py`: download, manifest, loader | Yes |
 | `src/features/` | Cleaning, calendar features, lags, holidays | Yes |
 | `src/models/` | Baselines and forecasting models | Yes |
 | `src/evaluation/` | Backtest, metrics (MAE, RMSE, MASE), `log_result()` (ADR 0010) | Yes |

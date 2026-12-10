@@ -5,7 +5,7 @@
 Day-ahead (24 h) forecasting of hourly electricity **load** and **day-ahead prices** in the
 German-Luxembourg bidding zone (DE-LU), with public data from SMARD (Bundesnetzagentur).
 
-> **Status:** step 0 — repository skeleton. No results yet. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
+> **Status:** step 1 — data download. No results yet. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Project plan
 
@@ -21,10 +21,14 @@ The structure is described in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 1. Install [uv](https://docs.astral.sh/uv/).
 2. Run `uv sync` in the repository root.
 3. Run `uv run pytest -q` to check the installation.
+4. Run `uv run python -m src.data.smard` to download the SMARD data to `data/raw/smard/`.
+5. Check the summary: each series has 61,368 rows and 0 files with a wrong checksum.
 
-Data download and result commands are added in the next steps.
+Result commands are added in the next steps.
 
 ## Data
 
-Source: [SMARD.de](https://www.smard.de/), Bundesnetzagentur. Licence and attribution text: to be
-verified in step 1.
+Source: **Bundesnetzagentur | SMARD.de**, licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([terms](https://www.smard.de/home/datennutzung)).
+Period 2019-01-01 to 2025-12-31 (Europe/Berlin), hourly: load (`410`), day-ahead price DE-LU (`4169`)
+and published generation forecasts (`122`, `123`, `3791`, `125`, `5097`). Raw files are not in git.

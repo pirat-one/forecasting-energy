@@ -7,7 +7,7 @@ and its consequences. Records are never deleted. If a decision changes, a new AD
 |---|---|---|
 | [0001](0001-dedicated-repository.md) | Dedicated repository | Accepted |
 | [0002](0002-target-two-linked-parts.md) | Target: two linked parts (load, then price) | Accepted |
-| [0003](0003-data-source-smard.md) | Data source: SMARD, period 2019–2025 | Accepted (one check open) |
+| [0003](0003-data-source-smard.md) | Data source: SMARD, period 2019–2025 | Accepted |
 | [0004](0004-timestamps-in-utc.md) | Store timestamps in UTC | Accepted |
 | [0005](0005-data-layer-common-schema.md) | Data layer: one module per source, common schema | Accepted |
 | [0006](0006-environment-uv-lockfile.md) | Environment: uv with lock file | Accepted |
@@ -15,3 +15,4 @@ and its consequences. Records are never deleted. If a decision changes, a new AD
 | [0008](0008-ci-github-actions.md) | CI with GitHub Actions | Accepted |
 | [0009](0009-notebooks-with-outputs.md) | Notebooks with outputs, figures by command | Accepted |
 | [0010](0010-experiment-logging.md) | Experiment logging: results file, MLflow-compatible interface | Accepted |
+| [0011](0011-raw-data-download.md) | Raw data download: all series, one file per SMARD week | Accepted |
