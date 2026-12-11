@@ -31,3 +31,13 @@ Add 3–5 lines at the end of each session: what we did, the key concept, one in
   raw value. A z-score fails here because the outliers inflate the std (masking).
 - **Interview question:** "Your outlier detector flagged Christmas. Did you remove those hours?
   Why not?"
+
+## 2026-12-11 — Session 4: dev setup (step 2b)
+- **Done:** `.devcontainer/devcontainer.json` (ready Python 3.13 image, uv, no Dockerfile),
+  `scripts/get_raw_data.sh` (download snapshot, verify manifest, idempotent) and the manual
+  workflow `data-snapshot.yml` that publishes the raw data as a GitHub Release asset.
+  ADR 0013 amended: the repository becomes public; the release comes from GitHub Actions.
+- **Key concept:** the manifest makes the snapshot trustworthy: the files come from GitHub, but
+  their SHA-256 checksums prove they are the same bytes that the SMARD API returned.
+- **Interview question:** "Your data comes from a release archive, not from the source API.
+  How do you know it is the original data?"

@@ -1,12 +1,16 @@
 # Architecture
 
-Status: step 2 (EDA of load done). Update this file at every structure change.
+Status: step 2b (Dev Container and data snapshot done). Update this file at every structure change.
 
 ## Data flow (planned)
 
 ```
 SMARD API ──► src/data/smard.py ──► data/raw/smard/{id}_{region}_hour/*.json  (one file per week, unchanged)
                                      └─► data/raw/smard/manifest.csv  (sha256 per file, ADR 0011)
+                                         │
+     .github/workflows/data-snapshot.yml ┴─► GitHub Release data-smard-v1: smard_raw.tar.gz  (ADR 0013)
+                                               │
+     scripts/get_raw_data.sh ◄─────────────────┘  (new sessions, Dev Container: download + manifest check)
                                          │
                                          ▼
                  src/data (loader) ──► common schema (UTC index, standard columns)
@@ -35,7 +39,9 @@ SMARD API ──► src/data/smard.py ──► data/raw/smard/{id}_{region}_hou
 | `data/sample/` | Small CSV sample for checks and tests (ADR 0007) | Yes |
 | `reports/figures/` | Figures produced by commands, used in the README | Yes |
 | `docs/adr/` | Architecture Decision Records | Yes |
-| `.github/workflows/` | CI: lint, format check, tests (ADR 0008) | Yes |
+| `.github/workflows/` | `ci.yml`: lint, format check, tests (ADR 0008). `data-snapshot.yml`: manual run, builds the raw data release (ADR 0013) | Yes |
+| `scripts/` | Shell helpers. `get_raw_data.sh`: downloads and verifies the raw data snapshot (ADR 0013) | Yes |
+| `.devcontainer/` | `devcontainer.json`: VS Code Dev Container, ready Python image, no Dockerfile (ADR 0013) | Yes |
 
 ## Key configuration files
 

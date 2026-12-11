@@ -1,0 +1,37 @@
+# Build the raw data snapshot and publish it as a GitHub Release asset (ADR 0013).
+# Run it by hand: Actions → "Data snapshot" → Run workflow.
+name: Data snapshot
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag
+        default: data-smard-v1
+
+permissions:
+  contents: write
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install the locked environment
+        run: uv sync --locked
+      - name: Download SMARD data (about 10 minutes)
+        run: uv run python -m src.data.smard
+      - name: Stop if a file has a wrong checksum
+        run: uv run python -c "from src.data.smard import check_manifest; raise SystemExit(len(check_manifest()) > 0)"
+      - name: Pack data/raw/smard/
+        run: |
+          tar -czf smard_raw.tar.gz -C data/raw smard
+          sha256sum smard_raw.tar.gz | tee smard_raw.tar.gz.sha256
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ inputs.tag }}" smard_raw.tar.gz smard_raw.tar.gz.sha256 \
+            --title "SMARD raw data snapshot (${{ inputs.tag }})" \
+            --notes "Unchanged SMARD API files in data/raw/smard/ with manifest.csv (SHA-256 per file). Built by the Data snapshot workflow, commit ${{ github.sha }}. Source: Bundesnetzagentur | SMARD.de, licence CC BY 4.0."
