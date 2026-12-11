@@ -19,3 +19,15 @@ Add 3–5 lines at the end of each session: what we did, the key concept, one in
   verifiable: anyone can re-run it and prove that the input files are the same.
 - **Interview question:** "After 2025-10-01 the auction is in 15-minute products. What does your
   hourly price mean, and how did you check it?"
+
+## 2026-12-11 — Session 3: EDA of load (step 2)
+- **Done:** `src/data/quality.py` (gaps, DST, flat runs, seasonal residual, IQR outlier flags) with
+  tests, and `notebooks/01_eda_load.ipynb` on 2019–2024 (2025 = test set, not used).
+  Decisions: ADR 0012 (checks in `src/`, IQR k = 3.0 on the residual, flag only) and ADR 0013
+  (Dev Container next, Dockerfile in Extension 1, raw data snapshot as a GitHub Release asset).
+- **Findings:** no data errors; hour of week explains 71% of the variance; outliers are holidays;
+  the 2022 energy crisis is a lasting level shift (−7 to −9%), COVID 2020 was temporary.
+- **Key concept:** in a time series an outlier is contextual, so test the seasonal residual, not the
+  raw value. A z-score fails here because the outliers inflate the std (masking).
+- **Interview question:** "Your outlier detector flagged Christmas. Did you remove those hours?
+  Why not?"
