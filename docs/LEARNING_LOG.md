@@ -41,3 +41,6 @@ Add 3–5 lines at the end of each session: what we did, the key concept, one in
   their SHA-256 checksums prove they are the same bytes that the SMARD API returned.
 - **Interview question:** "Your data comes from a release archive, not from the source API.
   How do you know it is the original data?"
+- **Follow-up:** the release `data-smard-v1` was built by the workflow; the cloud setup script now
+  runs `scripts/get_raw_data.sh` (tested on an empty `data/raw/`: 2,562 files, 0 bad, ~2 s).
+  Fixed the Node.js 20 deprecation warning: `actions/checkout@v7`, `astral-sh/setup-uv@v7`.
