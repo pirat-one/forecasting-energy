@@ -10,13 +10,18 @@ Structure, environment, CI, ADRs 0001–0010, docs. ⏸ *New session.*
 
 1. **Data** ✅ — Reproducible download in `src/data/`, raw files in `data/raw/`, manifest with checksums.
    Checks: period coverage, idempotent re-run, 61,368 expected hours, licence, 15-minute price issue. ⏸
-2. **EDA** (`notebooks/01_eda_load.ipynb`) — Gaps, duplicates, DST, outliers, daily/weekly/yearly
-   seasonality, regime changes (COVID 2020, energy crisis 2022). ⏸
+2. **EDA** ✅ (`notebooks/01_eda_load.ipynb`) — Gaps, duplicates, DST, outliers, daily/weekly/yearly
+   seasonality, regime changes (COVID 2020, energy crisis 2022). Quality checks in
+   `src/data/quality.py`; outliers flagged on the seasonal residual (ADR 0012). ⏸
+   - **2b. Dev setup (ADR 0013):** Dev Container (`.devcontainer/devcontainer.json`, ready image,
+     no Dockerfile) and a snapshot of `data/raw/smard/` as a GitHub Release asset, downloaded by
+     the setup script.
 3. **Preparation** — Cleaning to `data/processed/`, calendar features, lags valid at the cut-off,
-   holidays, CSV sample.
+   holidays (national, regional, Christmas period, bridge days; ADR 0012), CSV sample.
 4. **Baselines** — Naive, seasonal naive 24 h and 168 h. MAE, RMSE, MASE. ⏸
 5. **Models** — Linear regression with lags → gradient boosting (LightGBM) → statistical models
-   (statsmodels). Each must beat the baseline. *Possible subagent: hyperparameter search.* ⏸
+   (statsmodels). Each must beat the baseline. Compare ways to handle the 2022 level shift
+   (training window, level feature, recent lags; ADR 0012). *Possible subagent: hyperparameter search.* ⏸
 6. **Validation** — Rolling-origin backtest with the cut-off at 12:00 D−1. No shuffle, no leakage.
 7. **Results** — Metrics table, error plots, residual analysis, README section. ⏸
 
@@ -38,7 +43,8 @@ like France), and whether each series is a forecast (valid feature) or only actu
 ## Extension 1 — ML Engineering
 
 - Replace the body of `log_result()` with MLflow (ADR 0010).
-- Docker image and a daily batch forecast job (scheduled GitHub Actions).
+- Docker image (Dockerfile, reused by the Dev Container; ADR 0013) and a daily batch forecast job
+  (scheduled GitHub Actions).
 - **Multi-series deep-learning experiment.** Question: does one global model for ~15 European
   bidding zones beat one model per zone? Data: SMARD day-ahead prices of ~15 zones
   (~900,000 rows). Models with the same backtest: seasonal naive; LightGBM per zone; global
@@ -49,6 +55,8 @@ like France), and whether each series is a forecast (valid feature) or only actu
 ## Extension 2 — Analytics Engineering + Data Analysis
 
 - dbt with DuckDB: staging and mart models with dbt tests, built on the processed data.
+- Remote reading: DuckDB reads Parquet over HTTPS without a local copy (only the needed columns
+  and row groups). Measure when it helps and when a local copy is better (ADR 0013).
 - Power BI report (owner builds it on Windows) in Power BI Project format (`.pbip`), reviewed
   through git diffs. Topics: renewable share, negative-price hours, forecast error by hour.
 

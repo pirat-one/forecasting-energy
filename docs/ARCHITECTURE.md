@@ -1,6 +1,6 @@
 # Architecture
 
-Status: step 1 (data download done). Update this file at every structure change.
+Status: step 2 (EDA of load done). Update this file at every structure change.
 
 ## Data flow (planned)
 
@@ -10,6 +10,8 @@ SMARD API ──► src/data/smard.py ──► data/raw/smard/{id}_{region}_hou
                                          │
                                          ▼
                  src/data (loader) ──► common schema (UTC index, standard columns)
+                                         │
+                                         ├─► src/data/quality.py ──► notebooks/01_eda_load.ipynb  (checks, EDA)
                                          │
                                          ▼
              src/features ──► data/processed/*.parquet  (+ data/sample/*.csv)
@@ -22,12 +24,12 @@ SMARD API ──► src/data/smard.py ──► data/raw/smard/{id}_{region}_hou
 
 | Path | Content | In git |
 |---|---|---|
-| `src/data/` | Download and load modules, one per source (ADR 0005). `smard.py`: download, manifest, loader | Yes |
+| `src/data/` | Download and load modules, one per source (ADR 0005). `smard.py`: download, manifest, loader. `quality.py`: gaps, DST, flat runs, seasonal residual, outlier flags (ADR 0012) | Yes |
 | `src/features/` | Cleaning, calendar features, lags, holidays | Yes |
 | `src/models/` | Baselines and forecasting models | Yes |
 | `src/evaluation/` | Backtest, metrics (MAE, RMSE, MASE), `log_result()` (ADR 0010) | Yes |
 | `tests/` | Unit tests; no network access (ADR 0008) | Yes |
-| `notebooks/` | Exploration only, numbered `01_`, `02_`, ... (ADR 0009) | Yes |
+| `notebooks/` | Exploration only, numbered `01_`, `02_`, ... (ADR 0009). `01_eda_load.ipynb`: EDA of load | Yes |
 | `data/raw/` | Downloaded files, never edited (ADR 0003) | No |
 | `data/processed/` | Parquet files (ADR 0007) | No |
 | `data/sample/` | Small CSV sample for checks and tests (ADR 0007) | Yes |

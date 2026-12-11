@@ -5,7 +5,7 @@
 Day-ahead (24 h) forecasting of hourly electricity **load** and **day-ahead prices** in the
 German-Luxembourg bidding zone (DE-LU), with public data from SMARD (Bundesnetzagentur).
 
-> **Status:** step 1 — data download. No results yet. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
+> **Status:** step 2 — EDA of load done. No model results yet. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Project plan
 
@@ -23,6 +23,7 @@ The structure is described in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 3. Run `uv run pytest -q` to check the installation.
 4. Run `uv run python -m src.data.smard` to download the SMARD data to `data/raw/smard/`.
 5. Check the summary: each series has 61,368 rows and 0 files with a wrong checksum.
+6. Run `uv run jupyter nbconvert --to notebook --execute --inplace notebooks/01_eda_load.ipynb` to rebuild the EDA.
 
 Result commands are added in the next steps.
 
