@@ -12,6 +12,7 @@ One term, one meaning. Use these terms with exactly this meaning in code, docs a
 | **Checksum** | A short fingerprint computed from the bytes of a file (here SHA-256). If one byte changes, the checksum changes. | A row in `data/raw/smard/manifest.csv`. |
 | **Contextual outlier** | A value that is unusual only for its context (hour, weekday, season), not in absolute terms. | 45 GW is normal on Sunday night but unusual on Wednesday noon. |
 | **Cut-off** | The last time at which data can be used for a forecast. | 12:00 Europe/Berlin on day D−1. |
+| **Data snapshot** | A fixed copy of the raw files, packed as one archive, that replaces a long download. | `smard_raw.tar.gz` in the release `data-smard-v1`. |
 | **Day-ahead** | A forecast, or an auction, for each hour of the next day. | Forecast for 00:00–23:00 of day D, made on D−1. |
 | **Dev Container** | A container definition (`.devcontainer/devcontainer.json`) that an editor opens as a ready development workspace. | VS Code opens the project with Python, uv and the libraries installed. |
 | **DST** (daylight saving time) | The clock change in spring and autumn. It makes one 23-hour day and one 25-hour day in local time. | 2024-03-31 has 23 local hours. |
@@ -28,6 +29,7 @@ One term, one meaning. Use these terms with exactly this meaning in code, docs a
 | **Manifest** | A file that lists each downloaded raw file with its source URL, checksum, size and download time. | `data/raw/smard/manifest.csv` |
 | **MASE** (mean absolute scaled error) | MAE divided by the MAE of a naive reference. Below 1 means better than the reference. | MASE 0.6 against seasonal naive 168 h. |
 | **Parquet** | A column file format that keeps data types and timezones. | `data/processed/load.parquet` |
+| **Release asset** | A file attached to a GitHub Release. Anyone can download it from a fixed URL when the repository is public. | `.../releases/download/data-smard-v1/smard_raw.tar.gz` |
 | **Residual load** | Load minus wind and solar generation. A strong driver of price. | — |
 | **RMSE** (root mean squared error) | The square root of the mean squared error. It penalises large errors more than MAE. | — |
 | **Rolling-origin** | A backtest in which the forecast start point moves forward step by step. | One origin per day. |

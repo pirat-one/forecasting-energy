@@ -34,6 +34,19 @@ based on a ready image is enough for development.
 - Remote reading (DuckDB reads Parquet over HTTPS and fetches only the needed columns and row
   groups) is evaluated in Extension 2, together with dbt + DuckDB.
 
+## Amendment (2026-12-11, step 2b)
+Two facts changed the implementation of E2, not the decision:
+- **The repository was private.** A setup script has no GitHub token, so it cannot download a
+  private release asset. Owner's choice: make the repository public (it is a portfolio project;
+  SMARD data is CC BY 4.0). Rejected option: keep it private and download with `gh` inside each
+  session (one more manual step per session).
+- **The agent session may not create releases.** Owner's choice: a manual GitHub Actions workflow
+  (`.github/workflows/data-snapshot.yml`) downloads SMARD, checks the manifest and creates the
+  release with `GITHUB_TOKEN`. Rejected option: manual upload in the web UI (not reproducible
+  from the repository).
+- `scripts/get_raw_data.sh` downloads the asset, unpacks it and runs `check_manifest()`. It skips
+  the download if `manifest.csv` exists. The Dev Container runs it after `uv sync`.
+
 ## Consequences
 - New cloud sessions get the data in seconds instead of minutes.
 - `ARCHITECTURE.md` and the README "How to reproduce" section change when the tasks are done.

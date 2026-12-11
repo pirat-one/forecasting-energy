@@ -13,9 +13,11 @@ Structure, environment, CI, ADRs 0001–0010, docs. ⏸ *New session.*
 2. **EDA** ✅ (`notebooks/01_eda_load.ipynb`) — Gaps, duplicates, DST, outliers, daily/weekly/yearly
    seasonality, regime changes (COVID 2020, energy crisis 2022). Quality checks in
    `src/data/quality.py`; outliers flagged on the seasonal residual (ADR 0012). ⏸
-   - **2b. Dev setup (ADR 0013):** Dev Container (`.devcontainer/devcontainer.json`, ready image,
-     no Dockerfile) and a snapshot of `data/raw/smard/` as a GitHub Release asset, downloaded by
-     the setup script.
+   - **2b. Dev setup (ADR 0013)** ✅ — Dev Container (`.devcontainer/devcontainer.json`, ready image,
+     no Dockerfile) and a snapshot of `data/raw/smard/` as a GitHub Release asset, built by the
+     `Data snapshot` workflow and downloaded by `scripts/get_raw_data.sh`.
+     **Owner actions:** make the repository public, run the workflow once; then the agent adds
+     the script to the cloud setup script. ⏸
 3. **Preparation** — Cleaning to `data/processed/`, calendar features, lags valid at the cut-off,
    holidays (national, regional, Christmas period, bridge days; ADR 0012), CSV sample.
 4. **Baselines** — Naive, seasonal naive 24 h and 168 h. MAE, RMSE, MASE. ⏸
