@@ -5,6 +5,7 @@ One term, one meaning. Use these terms with exactly this meaning in code, docs a
 | Term | Definition | Example in this project |
 |---|---|---|
 | **ADR** (Architecture Decision Record) | A short document that records one design decision, its options and its reason. | `docs/adr/0004-timestamps-in-utc.md` |
+| **Availability rule** | The time at which a value of one series is published, so it can be used as a feature. Each series has its own rule (ADR 0014). | Load of hour *t* is known at *t* + 4 h; prices of day D at 13:00 on D−1. |
 | **Backtest** | A test that simulates forecasts in the past, with only the data that was available at each forecast time. | Forecast each day of 2024 from data before 12:00 of the day before. |
 | **Baseline** | The simplest reasonable model. Every other model must beat it. | Seasonal naive 168 h. |
 | **Bidding zone** | An area with one wholesale electricity price. | DE-LU (Germany and Luxembourg). |
@@ -18,6 +19,7 @@ One term, one meaning. Use these terms with exactly this meaning in code, docs a
 | **DST** (daylight saving time) | The clock change in spring and autumn. It makes one 23-hour day and one 25-hour day in local time. | 2024-03-31 has 23 local hours. |
 | **Exogenous feature** | An input that is not a past value of the target. | Published wind generation forecast. |
 | **Global model** | One model trained on many related series. | One LightGBM for ~15 bidding zones. |
+| **Holiday population share** | The share of the German population with a public holiday on a day, from the holidays of the 16 states weighted by population. | Corpus Christi 2024: 0.645. |
 | **Idempotent** | An operation that gives the same result if you run it once or many times. | A second download run fetches 0 files. |
 | **IQR** (interquartile range) | Q3 − Q1, the spread of the middle 50% of the values. Tukey fences flag values below Q1 − k·IQR or above Q3 + k·IQR. | k = 3.0 on the seasonal residual (ADR 0012). |
 | **Lag** | A past value of the target, used as a feature. | Load 168 hours before. |
@@ -36,3 +38,4 @@ One term, one meaning. Use these terms with exactly this meaning in code, docs a
 | **Seasonal naive** | A forecast that repeats the value of one season before. | Load at the same hour 168 h before. |
 | **Seasonal residual** | The value minus its expected seasonal value. Here: load minus the median of the same year, month and hour of week. | −30 GW on 25 December. |
 | **UTC** | Coordinated Universal Time. It has no clock changes. | All stored timestamps. |
+| **Vintage** | The version of a data value at one publication time. A revised value is a new vintage. | We use the latest vintage of load, not the first one published (ADR 0014). |

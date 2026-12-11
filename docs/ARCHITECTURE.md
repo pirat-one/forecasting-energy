@@ -1,6 +1,6 @@
 # Architecture
 
-Status: step 2b (Dev Container and data snapshot done). Update this file at every structure change.
+Status: step 3 (preparation and features done). Update this file at every structure change.
 
 ## Data flow (planned)
 
@@ -18,7 +18,9 @@ SMARD API ──► src/data/smard.py ──► data/raw/smard/{id}_{region}_hou
                                          ├─► src/data/quality.py ──► notebooks/01_eda_load.ipynb  (checks, EDA)
                                          │
                                          ▼
-             src/features ──► data/processed/*.parquet  (+ data/sample/*.csv)
+   src/features/build.py ──► data/processed/smard_clean.parquet   (7 series + load_outlier_flag)
+                         └─► data/processed/features_load.parquet (target, calendar, holidays, lags)
+                         └─► data/sample/*_sample.csv  (last week of March 2024, 167 rows)
                                          │
                                          ▼
        src/models + src/evaluation ──► backtest ──► reports/results.csv, reports/figures/
@@ -29,7 +31,7 @@ SMARD API ──► src/data/smard.py ──► data/raw/smard/{id}_{region}_hou
 | Path | Content | In git |
 |---|---|---|
 | `src/data/` | Download and load modules, one per source (ADR 0005). `smard.py`: download, manifest, loader. `quality.py`: gaps, DST, flat runs, seasonal residual, outlier flags (ADR 0012) | Yes |
-| `src/features/` | Cleaning, calendar features, lags, holidays | Yes |
+| `src/features/` | `availability.py`: cut-off and per-series availability rules. `calendar.py`: calendar and holiday features. `lags.py`: lags checked against the rules. `build.py`: cleaning and output files (ADR 0014) | Yes |
 | `src/models/` | Baselines and forecasting models | Yes |
 | `src/evaluation/` | Backtest, metrics (MAE, RMSE, MASE), `log_result()` (ADR 0010) | Yes |
 | `tests/` | Unit tests; no network access (ADR 0008) | Yes |
