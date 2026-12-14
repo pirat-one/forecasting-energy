@@ -17,9 +17,12 @@ Structure, environment, CI, ADRs 0001–0010, docs. ⏸ *New session.*
      no Dockerfile) and a snapshot of `data/raw/smard/` as a GitHub Release asset, built by the
      `Data snapshot` workflow and downloaded by `scripts/get_raw_data.sh`.
      The cloud setup script runs it after `uv sync --locked`: a new session has the data in ~2 s. ⏸
-3. **Preparation** — Cleaning to `data/processed/`, calendar features, lags valid at the cut-off,
+3. **Preparation** ✅ — Cleaning to `data/processed/`, calendar features, lags valid at the cut-off,
    holidays (national, regional, Christmas period, bridge days; ADR 0012), CSV sample.
+   Per-series availability rules, lags 48 h and 168 h, population-weighted holidays (ADR 0014). ⏸
 4. **Baselines** — Naive, seasonal naive 24 h and 168 h. MAE, RMSE, MASE. ⏸
+   **Check first:** load 24 h before is not known at the cut-off (minimum safe lag 40 h, ADR 0014).
+   Decide how to define the "naive" and "24 h" baselines so that they respect the cut-off.
 5. **Models** — Linear regression with lags → gradient boosting (LightGBM) → statistical models
    (statsmodels). Each must beat the baseline. Compare ways to handle the 2022 level shift
    (training window, level feature, recent lags; ADR 0012). *Possible subagent: hyperparameter search.* ⏸

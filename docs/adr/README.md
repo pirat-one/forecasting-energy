@@ -16,3 +16,6 @@ and its consequences. Records are never deleted. If a decision changes, a new AD
 | [0009](0009-notebooks-with-outputs.md) | Notebooks with outputs, figures by command | Accepted |
 | [0010](0010-experiment-logging.md) | Experiment logging: results file, MLflow-compatible interface | Accepted |
 | [0011](0011-raw-data-download.md) | Raw data download: all series, one file per SMARD week | Accepted |
+| [0012](0012-eda-quality-checks-and-outliers.md) | EDA: quality checks in `src/`, outliers flagged on the seasonal residual | Accepted |
+| [0013](0013-dev-environment-and-data-access.md) | Development environment and data access | Accepted |
+| [0014](0014-features-and-availability-rules.md) | Features: per-series availability rules, fixed lags, population-weighted holidays | Accepted |

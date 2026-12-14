@@ -23,5 +23,7 @@ barely beats the seasonal naive baseline.
 - Actual generation values are never features for day D. Only published forecasts are.
 - Lags must respect the cut-off: for hour h of day D the newest known value is about 11:00 on D−1,
   so the minimum safe lag depends on the hour (up to 36 h).
+  *Amended by ADR 0014:* each series has its own availability rule. For load the newest known
+  value is 08:00 on D−1 (SMARD publishes with a 3 h delay), so the minimum safe lag is 40 h.
 - A test checks the "available at" time of each feature.
 - Part 3 (ENTSO-E, Italy) reuses the pipeline; see `docs/ROADMAP.md`.

@@ -26,6 +26,8 @@ The structure is described in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
    - Alternative: run `uv run python -m src.data.smard` to download from the SMARD API (about 10 minutes).
      Each series must have 61,368 rows and 0 files with a wrong checksum.
 6. Run `uv run jupyter nbconvert --to notebook --execute --inplace notebooks/01_eda_load.ipynb` to rebuild the EDA.
+7. Run `uv run python -m src.features.build` to write `data/processed/*.parquet` and `data/sample/*.csv`.
+8. Check the output: 61,368 rows per table, 167 rows per sample, 2,505 load outlier hours (4.8%).
 
 Result commands are added in the next steps.
 

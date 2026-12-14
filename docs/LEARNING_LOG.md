@@ -44,3 +44,14 @@ Add 3–5 lines at the end of each session: what we did, the key concept, one in
 - **Follow-up:** the release `data-smard-v1` was built by the workflow; the cloud setup script now
   runs `scripts/get_raw_data.sh` (tested on an empty `data/raw/`: 2,562 files, 0 bad, ~2 s).
   Fixed the Node.js 20 deprecation warning: `actions/checkout@v7`, `astral-sh/setup-uv@v7`.
+
+## 2026-12-11 — Session 5: preparation and features (step 3)
+- **Done:** `src/features/` (`availability.py`, `calendar.py`, `lags.py`, `build.py`) with tests.
+  One command writes `smard_clean.parquet`, `features_load.parquet` and two 167-row CSV samples.
+  ADR 0014: one availability rule per series (checked in the SMARD handbook: load + 3 h, price
+  13:00 D−1, forecasts 18:00 D−1), fixed lags 48 h and 168 h, population-weighted holidays.
+- **Findings:** the shortest safe load lag is 40 h (last hour of the 25-hour day). A 24 h price lag
+  fails on that same hour. Forecast series have gaps (autumn DST hour; 338 h of total generation).
+- **Key concept:** a feature is valid only if its source value is *published* before the cut-off.
+  "Published" differs per series, so the rule belongs to the series, and a test enforces it.
+- **Interview question:** "Why can't your load model use the load of the same hour yesterday?"
