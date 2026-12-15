@@ -5,8 +5,11 @@ The same rule is checked against the availability rule of load (ADR 0014), so a 
 that a deployable baseline uses only values known at the cut-off (12:00 Europe/Berlin on D-1).
 
 - flat_naive: the newest load known at the cut-off (08:00 on D-1), for all hours of D.
-- seasonal_naive_168h: same UTC hour one week before. Reference of rMAE and MASE.
+- seasonal_naive_168h: same UTC hour one week before.
 - similar_day: 48 h before if the target is Wed-Fri (D-2 is a weekday), else 168 h before.
+  It is the standard naive of electricity price forecasting (epftoolbox, Lago et al. 2021:
+  D-1 for Tue-Fri, D-7 otherwise), moved from D-1 to D-2 to respect the cut-off.
+  It is the bar every model must beat, and the reference of rMAE and MASE.
 - lag_48h: diagnostic only, not a baseline. It copies the wrong day type on Mon, Tue, Sat, Sun.
 - oracle_lag_24h: NOT deployable. The load of D-1 is known at the cut-off only up to 08:00, so
   the hours 09:00-23:00 of D leak. It shows what leakage would give.
@@ -28,7 +31,7 @@ REPORTS_DIR = Path("reports")
 # Scored window (ADR 0015, D2): 2023-2024, after the 2022 level shift. 2025 is the test set.
 WINDOW_START = pd.Timestamp("2023-01-01", tz=LOCAL_TZ).tz_convert("UTC")
 WINDOW_END = TEST_START
-REFERENCE = "seasonal_naive_168h"
+REFERENCE = "similar_day"
 
 
 def flat_naive_source(target: pd.DatetimeIndex) -> pd.DatetimeIndex:

@@ -1,8 +1,9 @@
 """Point forecast metrics: MAE, RMSE and scaled MAE (ADR 0015).
 
-`scaled_mae` divides the MAE by the MAE of a reference forecast. The scale decides the name:
-- rMAE (main): scale = MAE of seasonal naive 168 h on the same scored window.
-- MASE (check): scale = MAE of seasonal naive 168 h on the training years before the window.
+`scaled_mae` divides the MAE by the MAE of a reference forecast. The scale decides the name,
+as in epftoolbox (Lago et al. 2021), with the similar-day naive as the reference:
+- rMAE (main): scale = MAE of the reference on the same scored window.
+- MASE (check): scale = MAE of the reference on the in-sample (training) years before the window.
 """
 
 import numpy as np

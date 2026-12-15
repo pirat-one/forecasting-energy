@@ -7,7 +7,8 @@ One term, one meaning. Use these terms with exactly this meaning in code, docs a
 | **ADR** (Architecture Decision Record) | A short document that records one design decision, its options and its reason. | `docs/adr/0004-timestamps-in-utc.md` |
 | **Availability rule** | The time at which a value of one series is published, so it can be used as a feature. Each series has its own rule (ADR 0014). | Load of hour *t* is known at *t* + 4 h; prices of day D at 13:00 on D−1. |
 | **Backtest** | A test that simulates forecasts in the past, with only the data that was available at each forecast time. | Forecast each day of 2024 from data before 12:00 of the day before. |
-| **Baseline** | The simplest reasonable model. Every other model must beat it. | Seasonal naive 168 h. |
+| **Baseline** | The simplest reasonable model. Every other model must beat it. | Similar-day naive (ADR 0015). |
+| **Diebold–Mariano test** (DM test) | A statistical test of whether two forecasts have the same expected loss, on the series of their loss differences. | Is similar-day really better than 168 h on 2023–2024? (step 6) |
 | **Bidding zone** | An area with one wholesale electricity price. | DE-LU (Germany and Luxembourg). |
 | **Bridge day** | A working day between a holiday and a weekend. Many people take it off, so load is low. | Friday after Ascension Day. |
 | **Checksum** | A short fingerprint computed from the bytes of a file (here SHA-256). If one byte changes, the checksum changes. | A row in `data/raw/smard/manifest.csv`. |
@@ -17,6 +18,7 @@ One term, one meaning. Use these terms with exactly this meaning in code, docs a
 | **Day-ahead** | A forecast, or an auction, for each hour of the next day. | Forecast for 00:00–23:00 of day D, made on D−1. |
 | **Dev Container** | A container definition (`.devcontainer/devcontainer.json`) that an editor opens as a ready development workspace. | VS Code opens the project with Python, uv and the libraries installed. |
 | **DST** (daylight saving time) | The clock change in spring and autumn. It makes one 23-hour day and one 25-hour day in local time. | 2024-03-31 has 23 local hours. |
+| **Flat naive** | A forecast that repeats the newest value known at the cut-off for all hours of D. A sanity floor, not a serious bar. | Load of 08:00 on D−1 for all 24 hours of D. |
 | **Exogenous feature** | An input that is not a past value of the target. | Published wind generation forecast. |
 | **Global model** | One model trained on many related series. | One LightGBM for ~15 bidding zones. |
 | **Holiday population share** | The share of the German population with a public holiday on a day, from the holidays of the 16 states weighted by population. | Corpus Christi 2024: 0.645. |
@@ -29,13 +31,16 @@ One term, one meaning. Use these terms with exactly this meaning in code, docs a
 | **MAD** (median absolute deviation) | The median of the absolute distances from the median. A robust measure of spread; 1.4826 × MAD estimates the std of normal data. | Residual robust std 1.35 GW vs std 3.19 GW. |
 | **MAE** (mean absolute error) | The mean of the absolute forecast errors, in the unit of the target. | 800 MW. |
 | **Manifest** | A file that lists each downloaded raw file with its source URL, checksum, size and download time. | `data/raw/smard/manifest.csv` |
-| **MASE** (mean absolute scaled error) | MAE divided by the MAE of a naive reference. Below 1 means better than the reference. | MASE 0.6 against seasonal naive 168 h. |
+| **MASE** (mean absolute scaled error) | MAE divided by the MAE of the reference forecast on the in-sample (training) period. Below 1 means better than the reference was in-sample. | MASE 1.044 of similar-day on 2023–2024 (scale from 2019–2022). |
+| **Oracle baseline** | A baseline that uses data not known at the cut-off. Not deployable; it only shows what leakage would give. | Lag 24 h: leaks for 09:00–23:00 of D. |
 | **Parquet** | A column file format that keeps data types and timezones. | `data/processed/load.parquet` |
 | **Release asset** | A file attached to a GitHub Release. Anyone can download it from a fixed URL when the repository is public. | `.../releases/download/data-smard-v1/smard_raw.tar.gz` |
 | **Residual load** | Load minus wind and solar generation. A strong driver of price. | — |
+| **rMAE** (relative MAE) | MAE divided by the MAE of the reference forecast on the same period. Below 1 means better than the reference on the same days (as in `epftoolbox`). | rMAE 1.024 of seasonal naive 168 h on 2023–2024. |
 | **RMSE** (root mean squared error) | The square root of the mean squared error. It penalises large errors more than MAE. | — |
 | **Rolling-origin** | A backtest in which the forecast start point moves forward step by step. | One origin per day. |
 | **Seasonal naive** | A forecast that repeats the value of one season before. | Load at the same hour 168 h before. |
 | **Seasonal residual** | The value minus its expected seasonal value. Here: load minus the median of the same year, month and hour of week. | −30 GW on 25 December. |
+| **Similar-day naive** | Copies the newest similar day known at the cut-off: D−2 for Wed–Fri, D−7 otherwise. The standard EPF naive (D−1 / D−7) moved to D−2. Reference of rMAE and MASE. | MAE 2,439 MW on 2023–2024. |
 | **UTC** | Coordinated Universal Time. It has no clock changes. | All stored timestamps. |
 | **Vintage** | The version of a data value at one publication time. A revised value is a new vintage. | We use the latest vintage of load, not the first one published (ADR 0014). |
