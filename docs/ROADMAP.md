@@ -27,6 +27,8 @@ Structure, environment, CI, ADRs 0001–0010, docs. ⏸ *New session.*
 5. **Models** — Linear regression with lags → gradient boosting (LightGBM) → statistical models
    (statsmodels). Each must beat the similar-day baseline (rMAE < 1). Compare ways to handle the 2022 level shift
    (training window, level feature, recent lags; ADR 0012). *Possible subagent: hyperparameter search.* ⏸
+   - **5a. Linear regression** ✅ — 24 per-hour OLS, yearly refit, control vs level feature (ADR 0016).
+     rMAE 0.727 (control), 0.685 (level). A bias of about +400 MW remains. ⏸
 6. **Validation** — Rolling-origin backtest with the cut-off at 12:00 D−1. No shuffle, no leakage.
    Diebold–Mariano test (univariate per hour and multivariate, as in `epftoolbox`) for every
    model comparison (ADR 0015).
