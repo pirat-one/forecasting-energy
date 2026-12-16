@@ -40,6 +40,9 @@ analysis and the results in a job interview. Every choice is justified and track
 7. **One step at a time,** in the order of `docs/ROADMAP.md`. A new model only after the
    baseline is measured.
 8. **End of step or task: study notes for the owner's Obsidian** (in chat only, not in the repo):
+   - First, a **title** that names the specific topic of the step (e.g. "Step 5a — Linear
+     regression and the 2022 level shift") and a **short summary** of 2–3 sentences: what the
+     step did and its main result.
    - A numbered **summary list**. Each item has a few explanatory words about its purpose.
      For a choice, write "Choice: X, because Y" in simple words.
    - Explain each acronym the first time it appears.
