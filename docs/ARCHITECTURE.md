@@ -1,6 +1,6 @@
 # Architecture
 
-Status: step 3 (preparation and features done). Update this file at every structure change.
+Status: step 4 (baselines done). Update this file at every structure change.
 
 ## Data flow (planned)
 
@@ -23,7 +23,11 @@ SMARD API ──► src/data/smard.py ──► data/raw/smard/{id}_{region}_hou
                          └─► data/sample/*_sample.csv  (last week of March 2024, 167 rows)
                                          │
                                          ▼
-       src/models + src/evaluation ──► backtest ──► reports/results.csv, reports/figures/
+   src/models/baselines.py ──► reports/results.csv (via src/evaluation log_result, ADR 0010)
+                           └─► reports/baselines_by_year.csv, reports/baselines_by_weekday.csv
+                                         │
+                                         ▼
+       src/models + src/evaluation ──► backtest ──► reports/results.csv, reports/figures/  (planned)
 ```
 
 ## Folders
@@ -32,8 +36,8 @@ SMARD API ──► src/data/smard.py ──► data/raw/smard/{id}_{region}_hou
 |---|---|---|
 | `src/data/` | Download and load modules, one per source (ADR 0005). `smard.py`: download, manifest, loader. `quality.py`: gaps, DST, flat runs, seasonal residual, outlier flags (ADR 0012) | Yes |
 | `src/features/` | `availability.py`: cut-off and per-series availability rules. `calendar.py`: calendar and holiday features. `lags.py`: lags checked against the rules. `build.py`: cleaning and output files (ADR 0014) | Yes |
-| `src/models/` | Baselines and forecasting models | Yes |
-| `src/evaluation/` | Backtest, metrics (MAE, RMSE, MASE), `log_result()` (ADR 0010) | Yes |
+| `src/models/` | `baselines.py`: source-hour rules of the baselines, scoring of the 2023–2024 window, diagnostics (ADR 0015). Later: forecasting models | Yes |
+| `src/evaluation/` | `metrics.py`: MAE, RMSE, scaled MAE (rMAE, MASE). `results.py`: `log_result()` (ADR 0010). Later: backtest, Diebold–Mariano test | Yes |
 | `tests/` | Unit tests; no network access (ADR 0008) | Yes |
 | `notebooks/` | Exploration only, numbered `01_`, `02_`, ... (ADR 0009). `01_eda_load.ipynb`: EDA of load | Yes |
 | `data/raw/` | Downloaded files, never edited (ADR 0003) | No |

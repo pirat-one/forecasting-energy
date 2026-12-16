@@ -55,3 +55,14 @@ Add 3–5 lines at the end of each session: what we did, the key concept, one in
 - **Key concept:** a feature is valid only if its source value is *published* before the cut-off.
   "Published" differs per series, so the rule belongs to the series, and a test enforces it.
 - **Interview question:** "Why can't your load model use the load of the same hour yesterday?"
+
+## 2026-12-15 — Session 6: baselines (step 4)
+- **Done:** `src/models/baselines.py`, `src/evaluation/metrics.py`, `src/evaluation/results.py`
+  (`log_result`), tests, ADR 0015. On 2023–2024 the similar-day naive (reference) has MAE 2,439 MW;
+  168 h lag rMAE 1.024, flat naive 3.547, oracle lag 24 h 1.612. Definitions follow `epftoolbox`.
+- **Findings:** the 48 h lag copies the wrong day type 4 days of 7; the leaky 24 h lag is worse
+  than the 168 h lag; a Wednesday copied from Monday is weak (kept: the benchmark is not tuned).
+- **Key concept:** a baseline is a source-hour rule, so the same leakage test as for features
+  proves it uses only data known at the cut-off.
+- **Interview question:** "Why does your naive copy D−2 on Wed–Fri and D−7 otherwise, and why is
+  rMAE < 1 against it the bar for every model?"

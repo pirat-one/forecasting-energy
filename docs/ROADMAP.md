@@ -20,13 +20,16 @@ Structure, environment, CI, ADRs 0001–0010, docs. ⏸ *New session.*
 3. **Preparation** ✅ — Cleaning to `data/processed/`, calendar features, lags valid at the cut-off,
    holidays (national, regional, Christmas period, bridge days; ADR 0012), CSV sample.
    Per-series availability rules, lags 48 h and 168 h, population-weighted holidays (ADR 0014). ⏸
-4. **Baselines** — Naive, seasonal naive 24 h and 168 h. MAE, RMSE, MASE. ⏸
+4. **Baselines** ✅ — Flat naive, seasonal naive 168 h, similar-day (reference), oracle lag 24 h
+   (not deployable). MAE, RMSE, rMAE, MASE on 2023–2024, yearly diagnostic (ADR 0015). ⏸
    **Check first:** load 24 h before is not known at the cut-off (minimum safe lag 40 h, ADR 0014).
    Decide how to define the "naive" and "24 h" baselines so that they respect the cut-off.
 5. **Models** — Linear regression with lags → gradient boosting (LightGBM) → statistical models
-   (statsmodels). Each must beat the baseline. Compare ways to handle the 2022 level shift
+   (statsmodels). Each must beat the similar-day baseline (rMAE < 1). Compare ways to handle the 2022 level shift
    (training window, level feature, recent lags; ADR 0012). *Possible subagent: hyperparameter search.* ⏸
 6. **Validation** — Rolling-origin backtest with the cut-off at 12:00 D−1. No shuffle, no leakage.
+   Diebold–Mariano test (univariate per hour and multivariate, as in `epftoolbox`) for every
+   model comparison (ADR 0015).
 7. **Results** — Metrics table, error plots, residual analysis, README section. ⏸
 
 ## Part 2 — Day-ahead price forecasting (DE-LU, SMARD series 4169)

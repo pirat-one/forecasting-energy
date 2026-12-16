@@ -71,7 +71,8 @@ These rules prefer care over speed. For trivial tasks, use judgment.
 - Forecast cut-off: **12:00 Europe/Berlin on day D−1** (day-ahead auction gate closure).
   A feature is valid only if its value is known at the cut-off (ADR 0002).
 - Test set = calendar year 2025. Do not use it until the model is chosen.
-- Metrics: MAE and RMSE always; MASE to compare with the seasonal naive baseline.
+- Metrics: MAE and RMSE always; rMAE (main) and MASE (check) against the similar-day naive
+  (ADR 0015). Every model must reach rMAE < 1.
   **No MAPE on prices** (values near zero or negative).
 - Every number in the README must be reproducible with a documented command.
 

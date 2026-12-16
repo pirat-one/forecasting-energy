@@ -19,3 +19,4 @@ and its consequences. Records are never deleted. If a decision changes, a new AD
 | [0012](0012-eda-quality-checks-and-outliers.md) | EDA: quality checks in `src/`, outliers flagged on the seasonal residual | Accepted |
 | [0013](0013-dev-environment-and-data-access.md) | Development environment and data access | Accepted |
 | [0014](0014-features-and-availability-rules.md) | Features: per-series availability rules, fixed lags, population-weighted holidays | Accepted |
+| [0015](0015-baselines-and-metrics.md) | Baselines (similar-day reference), scored window 2023–2024, rMAE and MASE | Accepted |
