@@ -73,6 +73,24 @@ def test_lag_features_shift_by_hours_and_reject_unsafe_lags() -> None:
         lags.lag_features(load, (24,))
 
 
+def test_level_feature_uses_only_load_known_at_the_cutoff() -> None:
+    # The newest source hour is published exactly at the cut-off, also on DST days.
+    newest = lags.level_source(ALL_TARGETS)
+    assert (availability.known_at("load_mw", newest) <= availability.cutoff(ALL_TARGETS)).all()
+
+
+def test_level_feature_is_the_mean_of_the_168_hours_up_to_08_00_of_d_minus_1() -> None:
+    index = hourly("2024-01-01", "2024-01-20")
+    load = pd.Series(range(len(index)), index=index, dtype="float64", name="load_mw")
+    level = lags.level_feature(load)
+    target = local("2024-01-15 17:00")
+    newest = load.index.get_loc(local("2024-01-14 08:00"))
+    assert level[target] == load.iloc[newest - 167 : newest + 1].mean()
+    day = level[(level.index >= local("2024-01-15")) & (level.index < local("2024-01-16"))]
+    assert day.nunique() == 1
+    assert level.name == "load_mw_mean_168h"
+
+
 def test_calendar_features_follow_the_local_clock_on_dst_day() -> None:
     features = calendar.calendar_features(hourly("2024-03-31", "2024-04-01"))
     assert len(features) == 23

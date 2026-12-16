@@ -8,6 +8,7 @@ One term, one meaning. Use these terms with exactly this meaning in code, docs a
 | **Availability rule** | The time at which a value of one series is published, so it can be used as a feature. Each series has its own rule (ADR 0014). | Load of hour *t* is known at *t* + 4 h; prices of day D at 13:00 on D−1. |
 | **Backtest** | A test that simulates forecasts in the past, with only the data that was available at each forecast time. | Forecast each day of 2024 from data before 12:00 of the day before. |
 | **Baseline** | The simplest reasonable model. Every other model must beat it. | Similar-day naive (ADR 0015). |
+| **Bias** (mean error) | Mean of forecast minus actual. Positive means the model forecasts too high. | Linear model, level variant: +400 MW on 2023–2024. |
 | **Diebold–Mariano test** (DM test) | A statistical test of whether two forecasts have the same expected loss, on the series of their loss differences. | Is similar-day really better than 168 h on 2023–2024? (step 6) |
 | **Bidding zone** | An area with one wholesale electricity price. | DE-LU (Germany and Luxembourg). |
 | **Bridge day** | A working day between a holiday and a weekend. Many people take it off, so load is low. | Friday after Ascension Day. |
@@ -26,14 +27,17 @@ One term, one meaning. Use these terms with exactly this meaning in code, docs a
 | **IQR** (interquartile range) | Q3 − Q1, the spread of the middle 50% of the values. Tukey fences flag values below Q1 − k·IQR or above Q3 + k·IQR. | k = 3.0 on the seasonal residual (ADR 0012). |
 | **Lag** | A past value of the target, used as a feature. | Load 168 hours before. |
 | **Leakage** | Use of information that is not available at the cut-off. It gives test results that are too good. | Use of actual wind generation of day D. |
+| **Level feature** | Mean load of the last 168 hours known at the cut-off (up to 08:00 on D−1). It tells the model the current level of the series. | `load_mw_mean_168h` (ADR 0016). |
 | **Level shift** | A lasting change in the mean of a series (a regime change). It is not an outlier. | Load is about 7% lower from the 2022 energy crisis on. |
 | **Lock file** | A file with the exact version of every library. | `uv.lock` |
 | **MAD** (median absolute deviation) | The median of the absolute distances from the median. A robust measure of spread; 1.4826 × MAD estimates the std of normal data. | Residual robust std 1.35 GW vs std 3.19 GW. |
 | **MAE** (mean absolute error) | The mean of the absolute forecast errors, in the unit of the target. | 800 MW. |
 | **Manifest** | A file that lists each downloaded raw file with its source URL, checksum, size and download time. | `data/raw/smard/manifest.csv` |
 | **MASE** (mean absolute scaled error) | MAE divided by the MAE of the reference forecast on the in-sample (training) period. Below 1 means better than the reference was in-sample. | MASE 1.044 of similar-day on 2023–2024 (scale from 2019–2022). |
+| **OLS** (ordinary least squares) | Linear regression that minimises the sum of squared errors. | One OLS per local hour in `src/models/linear.py`. |
 | **Oracle baseline** | A baseline that uses data not known at the cut-off. Not deployable; it only shows what leakage would give. | Lag 24 h: leaks for 09:00–23:00 of D. |
 | **Parquet** | A column file format that keeps data types and timezones. | `data/processed/load.parquet` |
+| **Per-hour model** | A separate model for each hour of the day, fitted only on rows of that hour. | 24 OLS models (ADR 0016). |
 | **Release asset** | A file attached to a GitHub Release. Anyone can download it from a fixed URL when the repository is public. | `.../releases/download/data-smard-v1/smard_raw.tar.gz` |
 | **Residual load** | Load minus wind and solar generation. A strong driver of price. | — |
 | **rMAE** (relative MAE) | MAE divided by the MAE of the reference forecast on the same period. Below 1 means better than the reference on the same days (as in `epftoolbox`). | rMAE 1.024 of seasonal naive 168 h on 2023–2024. |
@@ -44,3 +48,4 @@ One term, one meaning. Use these terms with exactly this meaning in code, docs a
 | **Similar-day naive** | Copies the newest similar day known at the cut-off: D−2 for Wed–Fri, D−7 otherwise. The standard EPF naive (D−1 / D−7) moved to D−2. Reference of rMAE and MASE. | MAE 2,439 MW on 2023–2024. |
 | **UTC** | Coordinated Universal Time. It has no clock changes. | All stored timestamps. |
 | **Vintage** | The version of a data value at one publication time. A revised value is a new vintage. | We use the latest vintage of load, not the first one published (ADR 0014). |
+| **Yearly refit** | The model for year Y is fitted again on all data known at the cut-off of 1 January of Y. | 2023 from data to 31 Dec 2022 08:00 (ADR 0016). |

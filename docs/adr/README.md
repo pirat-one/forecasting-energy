@@ -20,3 +20,4 @@ and its consequences. Records are never deleted. If a decision changes, a new AD
 | [0013](0013-dev-environment-and-data-access.md) | Development environment and data access | Accepted |
 | [0014](0014-features-and-availability-rules.md) | Features: per-series availability rules, fixed lags, population-weighted holidays | Accepted |
 | [0015](0015-baselines-and-metrics.md) | Baselines (similar-day reference), scored window 2023–2024, rMAE and MASE | Accepted |
+| [0016](0016-linear-model-and-level-feature.md) | Linear model: per-hour OLS, yearly refit, level feature for the 2022 shift | Accepted |

@@ -1,6 +1,6 @@
 # Architecture
 
-Status: step 4 (baselines done). Update this file at every structure change.
+Status: step 5a (linear model done). Update this file at every structure change.
 
 ## Data flow (planned)
 
@@ -19,12 +19,13 @@ SMARD API ──► src/data/smard.py ──► data/raw/smard/{id}_{region}_hou
                                          │
                                          ▼
    src/features/build.py ──► data/processed/smard_clean.parquet   (7 series + load_outlier_flag)
-                         └─► data/processed/features_load.parquet (target, calendar, holidays, lags)
+                         └─► data/processed/features_load.parquet (target, calendar, holidays, lags, level)
                          └─► data/sample/*_sample.csv  (last week of March 2024, 167 rows)
                                          │
                                          ▼
    src/models/baselines.py ──► reports/results.csv (via src/evaluation log_result, ADR 0010)
                            └─► reports/baselines_by_year.csv, reports/baselines_by_weekday.csv
+   src/models/linear.py ──► reports/results.csv, reports/linear_coefficients.csv  (ADR 0016)
                                          │
                                          ▼
        src/models + src/evaluation ──► backtest ──► reports/results.csv, reports/figures/  (planned)
@@ -35,8 +36,8 @@ SMARD API ──► src/data/smard.py ──► data/raw/smard/{id}_{region}_hou
 | Path | Content | In git |
 |---|---|---|
 | `src/data/` | Download and load modules, one per source (ADR 0005). `smard.py`: download, manifest, loader. `quality.py`: gaps, DST, flat runs, seasonal residual, outlier flags (ADR 0012) | Yes |
-| `src/features/` | `availability.py`: cut-off and per-series availability rules. `calendar.py`: calendar and holiday features. `lags.py`: lags checked against the rules. `build.py`: cleaning and output files (ADR 0014) | Yes |
-| `src/models/` | `baselines.py`: source-hour rules of the baselines, scoring of the 2023–2024 window, diagnostics (ADR 0015). Later: forecasting models | Yes |
+| `src/features/` | `availability.py`: cut-off and per-series availability rules. `calendar.py`: calendar and holiday features. `lags.py`: lags and the level feature, checked against the rules. `build.py`: cleaning and output files (ADR 0014) | Yes |
+| `src/models/` | `baselines.py`: source-hour rules of the baselines, scoring of the 2023–2024 window, diagnostics (ADR 0015). `linear.py`: 24 per-hour OLS models, yearly refit, control and level variants (ADR 0016). Later: LightGBM, statsmodels | Yes |
 | `src/evaluation/` | `metrics.py`: MAE, RMSE, scaled MAE (rMAE, MASE). `results.py`: `log_result()` (ADR 0010). Later: backtest, Diebold–Mariano test | Yes |
 | `tests/` | Unit tests; no network access (ADR 0008) | Yes |
 | `notebooks/` | Exploration only, numbered `01_`, `02_`, ... (ADR 0009). `01_eda_load.ipynb`: EDA of load | Yes |

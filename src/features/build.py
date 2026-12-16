@@ -12,7 +12,7 @@ import pandas as pd
 
 from src.data import quality, smard
 from src.features.calendar import calendar_features, holiday_features
-from src.features.lags import LOAD_LAGS_HOURS, lag_features
+from src.features.lags import LOAD_LAGS_HOURS, lag_features, level_feature
 
 PROCESSED_DIR = Path("data/processed")
 SAMPLE_DIR = Path("data/sample")
@@ -46,7 +46,7 @@ def load_outlier_flag(load: pd.Series) -> pd.Series:
 
 
 def load_features(table: pd.DataFrame) -> pd.DataFrame:
-    """Target, calendar, holiday and lag features for the load model (Part 1)."""
+    """Target, calendar, holiday, lag and level features for the load model (Part 1)."""
     load = table["load_mw"]
     return pd.concat(
         [
@@ -54,6 +54,7 @@ def load_features(table: pd.DataFrame) -> pd.DataFrame:
             calendar_features(table.index),
             holiday_features(table.index),
             lag_features(load, LOAD_LAGS_HOURS),
+            level_feature(load),
         ],
         axis=1,
     )

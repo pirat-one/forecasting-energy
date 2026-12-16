@@ -66,3 +66,14 @@ Add 3–5 lines at the end of each session: what we did, the key concept, one in
   proves it uses only data known at the cut-off.
 - **Interview question:** "Why does your naive copy D−2 on Wed–Fri and D−7 otherwise, and why is
   rMAE < 1 against it the bar for every model?"
+
+## 2026-12-16 — Session 7: linear regression (step 5a)
+- **Done:** `src/models/linear.py` (24 per-hour OLS, yearly refit), level feature
+  `load_mw_mean_168h` in `src/features/lags.py`, tests, ADR 0016. On 2023–2024: control rMAE
+  0.727, level variant 0.685 (MAE 1,670 MW). Both beat the similar-day reference.
+- **Finding:** the load coefficients sum to about 0.85, so part of each forecast comes from the
+  intercept learned at the old (pre-2022) level. Result: a positive bias (+486 MW control,
+  +400 MW with the level feature).
+- **Key concept:** a control variant turns "the level feature helps" into a measured number.
+- **Interview question:** "Your load dropped about 8 % in 2022. Why do lag features alone not
+  fix the bias of a linear model, and what did you do about it?"
