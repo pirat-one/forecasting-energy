@@ -19,16 +19,21 @@ One term, one meaning. Use these terms with exactly this meaning in code, docs a
 | **Day-ahead** | A forecast, or an auction, for each hour of the next day. | Forecast for 00:00–23:00 of day D, made on D−1. |
 | **Dev Container** | A container definition (`.devcontainer/devcontainer.json`) that an editor opens as a ready development workspace. | VS Code opens the project with Python, uv and the libraries installed. |
 | **DST** (daylight saving time) | The clock change in spring and autumn. It makes one 23-hour day and one 25-hour day in local time. | 2024-03-31 has 23 local hours. |
+| **Early stopping** | Stop adding trees when the error on the validation slice has not improved for a fixed number of rounds (patience). It picks the number of trees. | 42 to 280 trees, patience 100 (ADR 0017). |
 | **Flat naive** | A forecast that repeats the newest value known at the cut-off for all hours of D. A sanity floor, not a serious bar. | Load of 08:00 on D−1 for all 24 hours of D. |
 | **Exogenous feature** | An input that is not a past value of the target. | Published wind generation forecast. |
+| **Global model** | One model for all hours (or all series), with the hour as a feature. Opposite of a per-hour model. | LightGBM (ADR 0017). |
 | **Global model** | One model trained on many related series. | One LightGBM for ~15 bidding zones. |
+| **Grid search** | Try every combination of a small set of hyperparameter values and keep the best one on the validation slice. | 12 combinations (ADR 0017). |
 | **Holiday population share** | The share of the German population with a public holiday on a day, from the holidays of the 16 states weighted by population. | Corpus Christi 2024: 0.645. |
+| **Hyperparameter** | A setting of the model that we choose; the model does not learn it from the data. | `num_leaves`, `min_child_samples`, `learning_rate`. |
 | **Idempotent** | An operation that gives the same result if you run it once or many times. | A second download run fetches 0 files. |
 | **IQR** (interquartile range) | Q3 − Q1, the spread of the middle 50% of the values. Tukey fences flag values below Q1 − k·IQR or above Q3 + k·IQR. | k = 3.0 on the seasonal residual (ADR 0012). |
 | **Lag** | A past value of the target, used as a feature. | Load 168 hours before. |
 | **Leakage** | Use of information that is not available at the cut-off. It gives test results that are too good. | Use of actual wind generation of day D. |
 | **Level feature** | Mean load of the last 168 hours known at the cut-off (up to 08:00 on D−1). It tells the model the current level of the series. | `load_mw_mean_168h` (ADR 0016). |
 | **Level shift** | A lasting change in the mean of a series (a regime change). It is not an outlier. | Load is about 7% lower from the 2022 energy crisis on. |
+| **Level-difference target** | The target minus the current level feature. The model learns the shape; the forecast adds the level back. | `load_mw − load_mw_mean_168h` (ADR 0017). |
 | **Lock file** | A file with the exact version of every library. | `uv.lock` |
 | **MAD** (median absolute deviation) | The median of the absolute distances from the median. A robust measure of spread; 1.4826 × MAD estimates the std of normal data. | Residual robust std 1.35 GW vs std 3.19 GW. |
 | **MAE** (mean absolute error) | The mean of the absolute forecast errors, in the unit of the target. | 800 MW. |
@@ -45,7 +50,9 @@ One term, one meaning. Use these terms with exactly this meaning in code, docs a
 | **Rolling-origin** | A backtest in which the forecast start point moves forward step by step. | One origin per day. |
 | **Seasonal naive** | A forecast that repeats the value of one season before. | Load at the same hour 168 h before. |
 | **Seasonal residual** | The value minus its expected seasonal value. Here: load minus the median of the same year, month and hour of week. | −30 GW on 25 December. |
+| **Selection bias** | An error estimate that is too optimistic because the same data chose the model and scored it. A form of leakage. | Never tune on 2023–2024. |
 | **Similar-day naive** | Copies the newest similar day known at the cut-off: D−2 for Wed–Fri, D−7 otherwise. The standard EPF naive (D−1 / D−7) moved to D−2. Reference of rMAE and MASE. | MAE 2,439 MW on 2023–2024. |
 | **UTC** | Coordinated Universal Time. It has no clock changes. | All stored timestamps. |
+| **Validation slice** | The last part of the training rows, kept out of the fit and used only for choices (trees, hyperparameters). Always temporal. | 2022 for scored year 2023 (ADR 0017). |
 | **Vintage** | The version of a data value at one publication time. A revised value is a new vintage. | We use the latest vintage of load, not the first one published (ADR 0014). |
 | **Yearly refit** | The model for year Y is fitted again on all data known at the cut-off of 1 January of Y. | 2023 from data to 31 Dec 2022 08:00 (ADR 0016). |

@@ -1,0 +1,9 @@
+variant,year,num_leaves,min_child_samples,learning_rate,n_estimators,valid_mae_mw
+raw_default,2023,31,20,0.1,42,1693.17
+raw_default,2024,31,20,0.1,83,1533.137
+raw_tuned,2023,63,20,0.03,135,1639.888
+raw_tuned,2024,63,100,0.1,75,1513.224
+diff_default,2023,31,20,0.1,97,1542.381
+diff_default,2024,31,20,0.1,117,1335.632
+diff_tuned,2023,63,100,0.1,55,1496.293
+diff_tuned,2024,15,100,0.1,280,1327.815

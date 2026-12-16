@@ -77,3 +77,15 @@ Add 3–5 lines at the end of each session: what we did, the key concept, one in
 - **Key concept:** a control variant turns "the level feature helps" into a measured number.
 - **Interview question:** "Your load dropped about 8 % in 2022. Why do lag features alone not
   fix the bias of a linear model, and what did you do about it?"
+
+## 2026-12-16 — Session 8: LightGBM (step 5b)
+- **Done:** `src/models/gbm.py` (one global LightGBM, yearly refit, early stopping on the last 12
+  months of training rows), tests, ADR 0017. On 2023–2024: raw target rMAE 0.650 (default) and
+  0.640 (tuned); level-difference target 0.582 (default) and 0.581 (tuned). All beat linear (0.685).
+- **Finding:** trees cannot predict outside the range of the training targets, so the raw target
+  keeps a bias of about +430 MW. Predicting `load − level` drops it to about −70 MW. The grid
+  gains only 3–24 MW, and its choice changes from year to year.
+- **Key concept:** tune only on a temporal validation slice inside the training data; a default
+  control turns "tuning helps" into a measured number.
+- **Interview question:** "Why did predicting load minus its recent mean help LightGBM much more
+  than tuning its hyperparameters?"
