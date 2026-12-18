@@ -89,3 +89,15 @@ Add 3–5 lines at the end of each session: what we did, the key concept, one in
   control turns "tuning helps" into a measured number.
 - **Interview question:** "Why did predicting load minus its recent mean help LightGBM much more
   than tuning its hyperparameters?"
+
+## 2026-12-18 — Session 9: rolling-origin backtest and DM test (step 6)
+- **Done:** `src/evaluation/backtest.py` (monthly refit, expanding window, 24 refits),
+  `src/evaluation/dm.py` (DM test as in `epftoolbox`, L1 and L2), linear diff variant, tests,
+  ADR 0018. LightGBM diff tuned: rMAE 0.577; linear diff 0.664; similar day 1.000.
+- **Findings:** LightGBM diff beats every linear model (DM p < 0.001, L1 and L2; 22–23 of 24
+  hours). Tuning is significant for raw but not for diff. L1 and L2 disagree on linear diff vs
+  linear level: the diff target lowers MAE and bias, but not the largest errors.
+- **Key concept:** a lower MAE is not proof of a better model; the DM test asks whether the
+  daily loss differential is larger than chance, and the loss defines "better".
+- **Interview question:** "Your two models differ by 4 MW of MAE. How do you decide whether
+  one is really better, and why can the answer depend on L1 vs L2 loss?"

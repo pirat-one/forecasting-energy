@@ -78,6 +78,19 @@ def run_variant(features: pd.DataFrame, columns: list[str]) -> tuple[pd.Series, 
     return pd.concat(forecasts), pd.concat(coefficients, names=["year", "hour"])
 
 
+def predict(features: pd.DataFrame, train: pd.Series, scored: pd.Series, variant: str) -> pd.Series:
+    """One refit for the backtest (ADR 0018). `diff`: target and lags minus the level (ADR 0017)."""
+    columns = VARIANTS.get(variant, CONTROL_FEATURES)
+    x, y = design_matrix(features, columns), features[TARGET]
+    level = features["load_mw_mean_168h"]
+    if variant == "diff":
+        lags = ["load_mw_lag_48h", "load_mw_lag_168h"]
+        x[lags] = x[lags].sub(level, axis=0)
+        y = y - level
+    forecast, _ = fit_predict(x, y, features["hour"], train, scored)
+    return forecast + level[forecast.index] if variant == "diff" else forecast
+
+
 def main() -> None:
     features = pd.read_parquet(PROCESSED_DIR / "features_load.parquet")
     features = features[features.index < TEST_START]  # never read the test year
