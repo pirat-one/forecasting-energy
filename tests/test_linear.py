@@ -43,3 +43,20 @@ def test_fit_predict_learns_a_separate_model_per_hour() -> None:
     assert forecast.index.equals(INDEX[scored])
     np.testing.assert_allclose(forecast, y[scored], atol=1e-6)
     np.testing.assert_allclose(coefficients["a"], np.arange(1, 25), atol=1e-6)
+
+
+def test_diff_variant_adds_the_level_back() -> None:
+    rng = np.random.default_rng(1)
+    local_index = INDEX.tz_convert("Europe/Berlin")
+    features = pd.DataFrame(index=INDEX)
+    features["hour"], features["day_of_week"] = local_index.hour, local_index.dayofweek
+    for column in linear.CONTROL_FEATURES:
+        features[column] = 0.0
+    features["load_mw_mean_168h"] = rng.normal(50_000, 3_000, len(INDEX))
+    features["load_mw_lag_168h"] = features["load_mw_mean_168h"] + rng.normal(0, 500, len(INDEX))
+    # Load = level + 0.8 * (lag 168 h - level): exact in the diff form.
+    lag_gap = features["load_mw_lag_168h"] - features["load_mw_mean_168h"]
+    features["load_mw"] = features["load_mw_mean_168h"] + 0.8 * lag_gap
+    scored = pd.Series(INDEX >= local("2023-01-01"), index=INDEX)
+    forecast = linear.predict(features, ~scored, scored, "diff")
+    np.testing.assert_allclose(forecast, features.loc[scored, "load_mw"], rtol=1e-6)

@@ -20,6 +20,7 @@ One term, one meaning. Use these terms with exactly this meaning in code, docs a
 | **Dev Container** | A container definition (`.devcontainer/devcontainer.json`) that an editor opens as a ready development workspace. | VS Code opens the project with Python, uv and the libraries installed. |
 | **DST** (daylight saving time) | The clock change in spring and autumn. It makes one 23-hour day and one 25-hour day in local time. | 2024-03-31 has 23 local hours. |
 | **Early stopping** | Stop adding trees when the error on the validation slice has not improved for a fixed number of rounds (patience). It picks the number of trees. | 42 to 280 trees, patience 100 (ADR 0017). |
+| **Expanding window** | A training window that keeps its first row fixed and grows at each refit. Opposite of a sliding window of fixed length. | Training from 2019 at every monthly refit (ADR 0018). |
 | **Flat naive** | A forecast that repeats the newest value known at the cut-off for all hours of D. A sanity floor, not a serious bar. | Load of 08:00 on D−1 for all 24 hours of D. |
 | **Exogenous feature** | An input that is not a past value of the target. | Published wind generation forecast. |
 | **Global model** | One model for all hours (or all series), with the hour as a feature. Opposite of a per-hour model. | LightGBM (ADR 0017). |
@@ -35,12 +36,15 @@ One term, one meaning. Use these terms with exactly this meaning in code, docs a
 | **Level shift** | A lasting change in the mean of a series (a regime change). It is not an outlier. | Load is about 7% lower from the 2022 energy crisis on. |
 | **Level-difference target** | The target minus the current level feature. The model learns the shape; the forecast adds the level back. | `load_mw − load_mw_mean_168h` (ADR 0017). |
 | **Lock file** | A file with the exact version of every library. | `uv.lock` |
+| **Loss differential** | For one day (or hour): the loss of forecast 1 minus the loss of forecast 2. The DM test checks whether its mean differs from 0. | L1: \|e1\| − \|e2\|; L2: e1² − e2² (ADR 0018). |
 | **MAD** (median absolute deviation) | The median of the absolute distances from the median. A robust measure of spread; 1.4826 × MAD estimates the std of normal data. | Residual robust std 1.35 GW vs std 3.19 GW. |
 | **MAE** (mean absolute error) | The mean of the absolute forecast errors, in the unit of the target. | 800 MW. |
 | **Manifest** | A file that lists each downloaded raw file with its source URL, checksum, size and download time. | `data/raw/smard/manifest.csv` |
 | **MASE** (mean absolute scaled error) | MAE divided by the MAE of the reference forecast on the in-sample (training) period. Below 1 means better than the reference was in-sample. | MASE 1.044 of similar-day on 2023–2024 (scale from 2019–2022). |
+| **Monthly refit** | In the backtest, the model is fitted again on the first day of each month and forecasts that whole month. | 24 refits for 2023–2024 (ADR 0018). |
 | **OLS** (ordinary least squares) | Linear regression that minimises the sum of squared errors. | One OLS per local hour in `src/models/linear.py`. |
 | **Oracle baseline** | A baseline that uses data not known at the cut-off. Not deployable; it only shows what leakage would give. | Lag 24 h: leaks for 09:00–23:00 of D. |
+| **p-value** | The probability of a result at least this extreme if H0 (no difference) is true. Small (< 0.05) means the difference is unlikely to be chance. | DM p-value of LightGBM against linear. |
 | **Parquet** | A column file format that keeps data types and timezones. | `data/processed/load.parquet` |
 | **Per-hour model** | A separate model for each hour of the day, fitted only on rows of that hour. | 24 OLS models (ADR 0016). |
 | **Release asset** | A file attached to a GitHub Release. Anyone can download it from a fixed URL when the repository is public. | `.../releases/download/data-smard-v1/smard_raw.tar.gz` |

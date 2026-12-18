@@ -85,6 +85,15 @@ def score(frame: pd.DataFrame, name: str, rmae_scale: float, mase_scale: float) 
     }
 
 
+def scales(load: pd.Series) -> tuple[float, float]:
+    """rMAE scale (similar-day MAE on the window) and MASE scale (similar-day MAE before it)."""
+    reference = forecasts(load).dropna()
+    in_window = reference.index >= WINDOW_START
+    rmae_scale = mae(reference["actual"][in_window], reference[REFERENCE][in_window])
+    mase_scale = mae(reference["actual"][~in_window], reference[REFERENCE][~in_window])
+    return rmae_scale, mase_scale
+
+
 def diagnostic_table(frame: pd.DataFrame, groups: pd.Index, scale_by_group: bool) -> pd.DataFrame:
     """MAE per group for each forecast column; with `scale_by_group`, also rMAE per group."""
     errors = frame.drop(columns="actual").sub(frame["actual"], axis=0).abs()

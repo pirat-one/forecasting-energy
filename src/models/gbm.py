@@ -93,28 +93,38 @@ def select_params(x: pd.DataFrame, y: pd.Series, valid: pd.Series, setting: str)
     return min(scored, key=lambda row: row["valid_mae_mw"])
 
 
+def fit_predict(
+    features: pd.DataFrame, train: pd.Series, scored: pd.Series, target: str, setting: str
+) -> tuple[pd.Series, dict, pd.Series]:
+    """One refit: choose params on the last 12 months of `train`, fit, forecast `scored` (MW)."""
+    x, y = model_inputs(features, target)
+    first_scored = features.index[scored][0].tz_convert(LOCAL_TZ)
+    valid_start = (first_scored - VALIDATION_LENGTH).tz_convert("UTC")
+    valid = pd.Series(features.index >= valid_start, index=features.index)[train]
+    best = select_params(x[train], y[train], valid, setting)
+    params = {key: best[key] for key in DEFAULT_PARAMS}
+    model = make_model(params, best["n_estimators"]).fit(x[train], y[train])
+    forecast = pd.Series(model.predict(x[scored]), index=x.index[scored])
+    if target == "diff":
+        forecast += features.loc[scored, LEVEL]
+    importance = pd.Series(model.booster_.feature_importance("gain"), index=x.columns)
+    return forecast, best, importance
+
+
 def run_variant(
     features: pd.DataFrame, target: str, setting: str
 ) -> tuple[pd.Series, list[dict], pd.DataFrame]:
     """Yearly refit over SCORED_YEARS. Returns forecast (MW), chosen params, importances."""
-    x, y = model_inputs(features, target)
     local_year = pd.Series(features.index.tz_convert(LOCAL_TZ).year, index=features.index)
     forecasts, chosen, importance = [], [], {}
     for year in SCORED_YEARS:
-        start = pd.Timestamp(f"{year}-01-01", tz=LOCAL_TZ)
-        train = train_mask(features.index, start.tz_convert("UTC"))
-        valid_start = (start - VALIDATION_LENGTH).tz_convert("UTC")
-        valid = pd.Series(features.index >= valid_start, index=features.index)[train]
-        best = select_params(x[train], y[train], valid, setting)
-        params = {key: best[key] for key in DEFAULT_PARAMS}
-        model = make_model(params, best["n_estimators"]).fit(x[train], y[train])
-        rows = local_year == year
-        forecast = pd.Series(model.predict(x[rows]), index=x.index[rows])
-        if target == "diff":
-            forecast += features.loc[rows, LEVEL]
+        start = pd.Timestamp(f"{year}-01-01", tz=LOCAL_TZ).tz_convert("UTC")
+        train = train_mask(features.index, start)
+        forecast, best, importance[year] = fit_predict(
+            features, train, local_year == year, target, setting
+        )
         forecasts.append(forecast)
         chosen.append({"year": year, **best})
-        importance[year] = pd.Series(model.booster_.feature_importance("gain"), index=x.columns)
     importances = pd.DataFrame(importance)
     return pd.concat(forecasts), chosen, importances / importances.sum()
 

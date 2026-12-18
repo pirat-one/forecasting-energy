@@ -1,6 +1,6 @@
 # Architecture
 
-Status: step 5b (LightGBM done). Update this file at every structure change.
+Status: step 6 (rolling-origin backtest and DM test done). Update this file at every structure change.
 
 ## Data flow (planned)
 
@@ -29,7 +29,8 @@ SMARD API ──► src/data/smard.py ──► data/raw/smard/{id}_{region}_hou
    src/models/gbm.py ──► reports/results.csv, reports/gbm_importance.csv, reports/gbm_chosen_params.csv  (ADR 0017)
                                          │
                                          ▼
-       src/models + src/evaluation ──► backtest ──► reports/results.csv, reports/figures/  (planned)
+   src/evaluation/backtest.py ──► reports/results.csv, reports/backtest_dm_*.csv, reports/backtest_gbm_params.csv
+                              └─► data/processed/backtest_forecasts.parquet  (ADR 0018; input of step 7)
 ```
 
 ## Folders
@@ -39,7 +40,7 @@ SMARD API ──► src/data/smard.py ──► data/raw/smard/{id}_{region}_hou
 | `src/data/` | Download and load modules, one per source (ADR 0005). `smard.py`: download, manifest, loader. `quality.py`: gaps, DST, flat runs, seasonal residual, outlier flags (ADR 0012) | Yes |
 | `src/features/` | `availability.py`: cut-off and per-series availability rules. `calendar.py`: calendar and holiday features. `lags.py`: lags and the level feature, checked against the rules. `build.py`: cleaning and output files (ADR 0014) | Yes |
 | `src/models/` | `baselines.py`: source-hour rules of the baselines, scoring of the 2023–2024 window, diagnostics (ADR 0015). `linear.py`: 24 per-hour OLS models, yearly refit, control and level variants (ADR 0016). `gbm.py`: one global LightGBM model, raw and level-difference targets, default and tuned settings (ADR 0017). Later: statsmodels | Yes |
-| `src/evaluation/` | `metrics.py`: MAE, RMSE, scaled MAE (rMAE, MASE). `results.py`: `log_result()` (ADR 0010). Later: backtest, Diebold–Mariano test | Yes |
+| `src/evaluation/` | `metrics.py`: MAE, RMSE, scaled MAE (rMAE, MASE). `results.py`: `log_result()` (ADR 0010). `backtest.py`: rolling-origin backtest, monthly refit, expanding window. `dm.py`: Diebold–Mariano test, univariate and multivariate, L1 and L2 (ADR 0018) | Yes |
 | `tests/` | Unit tests; no network access (ADR 0008) | Yes |
 | `notebooks/` | Exploration only, numbered `01_`, `02_`, ... (ADR 0009). `01_eda_load.ipynb`: EDA of load | Yes |
 | `data/raw/` | Downloaded files, never edited (ADR 0003) | No |

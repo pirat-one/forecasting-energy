@@ -31,9 +31,10 @@ Structure, environment, CI, ADRs 0001–0010, docs. ⏸ *New session.*
      rMAE 0.727 (control), 0.685 (level). A bias of about +400 MW remains. ⏸
    - **5b. LightGBM** ✅ — One global model, raw vs level-difference target, defaults vs small grid
      (ADR 0017). rMAE 0.581 (diff, tuned). The level-difference target removes the bias; tuning gains little. ⏸
-6. **Validation** — Rolling-origin backtest with the cut-off at 12:00 D−1. No shuffle, no leakage.
+6. **Validation** ✅ — Rolling-origin backtest with the cut-off at 12:00 D−1. No shuffle, no leakage.
    Diebold–Mariano test (univariate per hour and multivariate, as in `epftoolbox`) for every
-   model comparison (ADR 0015).
+   model comparison (ADR 0015). Monthly refit, expanding window, DM with L1 and L2 (ADR 0018).
+   LightGBM diff tuned rMAE 0.577; significantly better than all linear variants. ⏸
 7. **Results** — Metrics table, error plots, residual analysis, README section. ⏸
 
 ## Part 2 — Day-ahead price forecasting (DE-LU, SMARD series 4169)
