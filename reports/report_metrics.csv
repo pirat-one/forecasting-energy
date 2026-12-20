@@ -1,4 +1,5 @@
 params.model,mae_mw,rmse_mw,rmae,mase,bias_mw
+mstl_arima,2686.0,3991.0,1.101,1.156,184.0
 similar_day,2439.0,3823.0,1.0,1.049,-100.0
 linear_control,1760.0,2349.0,0.722,0.757,452.0
 linear_level,1650.0,2230.0,0.676,0.71,363.0

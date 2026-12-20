@@ -5,7 +5,7 @@
 Day-ahead (24 h) forecasting of hourly electricity **load** and **day-ahead prices** in the
 German-Luxembourg bidding zone (DE-LU), with public data from SMARD (Bundesnetzagentur).
 
-> **Status:** Part 1 (load) step 5c — statistical models (SARIMAX done, MSTL + ARIMA next). The test year 2025 is still closed (ADR 0019).
+> **Status:** Part 1 (load) step 5c done — statistical models (SARIMAX; MSTL + ARIMA as a negative result). The test year 2025 is still closed (ADR 0019).
 > See [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Project plan
@@ -30,10 +30,14 @@ The structure is described in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 7. Run `uv run python -m src.features.build` to write `data/processed/*.parquet` and `data/sample/*.csv`.
 8. Check the output: 61,368 rows per table, 167 rows per sample, 2,505 load outlier hours (4.8%).
 
-9. Run `uv run python -m src.evaluation.backtest` to run the rolling-origin backtest (about 20 min).
+9. Run `uv run python -m src.evaluation.backtest` to run the rolling-origin backtest (about 25 min).
 10. Check the output: 17,544 hours, 24 refits, LightGBM diff default MAE 1,411 MW.
 11. Run `uv run python -m src.evaluation.report` to write the results tables and figures.
 12. Check the output: `reports/report_*.csv` and 4 figures in `reports/figures/`.
+13. Run `uv run python -m src.evaluation.arima_order` to choose the MSTL + ARIMA order on 2022 (about 15 min).
+14. Check the output: the rule chooses (2,1,1); AIC would choose (2,1,2).
+15. Run `uv run python -m src.evaluation.mstl_diagnostics` to split the MSTL + ARIMA error (about 15 min).
+16. Check the output: after-holiday MAE falls from 11,087 to 5,618 MW with 24 hourly holiday regressors.
 
 ## Results — Part 1, load (validation window 2023–2024)
 
@@ -50,6 +54,7 @@ the similar-day naive (ADR 0015). The test year 2025 is not used yet (ADR 0019).
 | LightGBM, raw target, default | 1,532 | 1,990 | 0.628 | 0.659 | +403 |
 | LightGBM, raw target, tuned | 1,509 | 1,959 | 0.619 | 0.649 | +388 |
 | SARIMAX per hour, d = 1 | 1,425 | 1,986 | 0.584 | 0.613 | −9 |
+| MSTL + ARIMA(2,1,1), hourly (fails rMAE < 1) | 2,686 | 3,991 | 1.101 | 1.156 | +184 |
 | **LightGBM, level-difference target, default (chosen)** | **1,411** | **1,838** | **0.579** | **0.607** | **−62** |
 | LightGBM, level-difference target, tuned | 1,407 | 1,830 | 0.577 | 0.606 | −52 |
 
@@ -65,6 +70,10 @@ so an MAE of 1,411 MW is about 2.7% of it.
 - **Statistical model.** A per-hour SARIMAX equals the chosen model on MAE (DM p 0.35, L1) but
   makes more large errors (L2: chosen model better, p 0.032). It wins on hours 00–08, whose load
   of the day before is known at the cut-off, and loses badly on holidays (ADR 0020).
+- **Negative result.** MSTL + ARIMA on the hourly series is worse than the similar-day reference
+  (rMAE 1.101). Its error is mostly a daily level error: it carries the value of one hour (08:00 on
+  D−1) to the whole next day, and one daily holiday coefficient lets the holiday drop leak into
+  the days after (`uv run python -m src.evaluation.mstl_diagnostics`, ADR 0020).
 - **Special days.** MAE by day type: workday 1,339 MW, weekend 1,494, bridge day 1,517,
   national holiday 1,745, Christmas period 2,057. The similar-day reference reaches 10,256 MW
   on national holidays (`reports/report_mae_by_day_type.csv`).

@@ -85,17 +85,19 @@ def mstl_arima_fit_predict(
     scored: pd.Series,
     order: tuple[int, int, int] = MSTL_ORDER,
     aic_log: list[float] | None = None,
+    exog: list[str] = EXOG,
 ) -> pd.Series:
     """One refit for the backtest (ADR 0018): MSTL + ARIMA on `train`, forecast `scored` rows.
 
     `aic_log`, if given, receives the AIC of the fitted ARIMA (check for ADR 0020, D5).
+    `exog`: the regressor columns (other columns only for the diagnostics of ADR 0020).
     """
     known = features.index <= features.index[scored].max()  # the filter is causal: no leakage
     rows = features[known]
     assert (np.diff(rows.index.asi8) == 3_600_000_000_000).all(), "needs a gap-free hourly series"
     n = int(train[known].sum())
     assert train[known].iloc[:n].all(), "training rows must come first"
-    y, x = rows[TARGET].to_numpy(), rows[EXOG].to_numpy(dtype=float)
+    y, x = rows[TARGET].to_numpy(), rows[exog].to_numpy(dtype=float)
 
     season = MSTL(y[:n], periods=MSTL_PERIODS).fit().seasonal.sum(axis=1)
     # shortcut: seasons repeat the last fitted week until the next monthly refit; refit more often

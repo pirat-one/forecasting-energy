@@ -125,3 +125,15 @@ Add 3–5 lines at the end of each session: what we did, the key concept, one in
   how new that observation is, hour by hour.
 - **Interview question:** "Your SARIMAX beats LightGBM at night but loses in the afternoon. Why,
   and how would you use both?"
+
+## 2026-12-20 — Session 11: MSTL + ARIMA (step 5c-2), a negative result
+- **Done:** MSTL (24 h, 168 h) + ARIMA with holiday regressors on the hourly series, 16–39 h ahead.
+  Order (2,1,1) chosen by MAE on the validation year 2022 (AIC would choose (2,1,2)). Backtest
+  rMAE 1.101: worse than the similar-day reference, so not usable. Two diagnostic tests (ADR 0020).
+- **Findings:** the error is mostly a daily level error: d = 1 carries the value of one hour
+  (08:00 on D−1) to all of day D. One daily holiday coefficient lets the holiday drop leak into the
+  next day; 24 hourly holiday regressors halve the after-holiday error on 2022.
+- **Key concept:** choose a setting on a validation period, with the real horizon and cut-off;
+  AIC scores the 1-step fit, which is not the question of a 16–39 h forecast.
+- **Interview question:** "Your textbook MSTL + ARIMA lost to a naive forecast. How did you find
+  out why, and why did you not keep tuning it?"

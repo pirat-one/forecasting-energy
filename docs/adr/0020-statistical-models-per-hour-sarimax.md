@@ -1,6 +1,6 @@
 # ADR 0020 — Statistical models (step 5c): per-hour SARIMAX, then MSTL + ARIMA
 
-- **Status:** Accepted (2026-12-20). Part 1 (SARIMAX) done; part 2 (MSTL + ARIMA) open.
+- **Status:** Accepted (2026-12-20). Part 1 (SARIMAX) and part 2 (MSTL + ARIMA) done.
 - **Builds on:** ADR 0014 (availability rules), ADR 0016 (per-hour structure), ADR 0018 (backtest,
   DM test), ADR 0019 (chosen model, test year closed)
 
@@ -16,7 +16,7 @@ hourly series. The cut-off limits ARIMA: at 12:00 on D−1, load of hours 00–0
 | | A. Per-hour SARIMAX (24 daily series) | B. MSTL + ARIMA on the hourly series |
 |---|---|---|
 | Pro | Fast; holiday features enter directly; same structure as 5a | The textbook multi-seasonal method; one model |
-| Con | 24 models per refit; no information shared across hours | Holidays are hard to add; slow; long horizon (36–60 steps) |
+| Con | 24 models per refit; no information shared across hours | Holidays are hard to add; slow; long horizon (16–39 hourly steps) |
 
 ## Options — D2: ARIMA order (5c-1)
 | | A. Fixed (1,1,1)x(1,0,1,7) | B. AIC grid per hour and refit |
@@ -29,6 +29,22 @@ hourly series. The cut-off limits ARIMA: at 12:00 on D−1, load of hours 00–0
 |---|---|---|
 | Pro | Same handling as the winning models; only the model type changes | The classical ARIMA answer to a level shift |
 | Con | Not the classical way | Model type and level handling change at once |
+
+## Options — D4: holidays (5c-2)
+| | A. Pure MSTL + ARIMA, load only | B. ARIMA with the holiday regressors |
+|---|---|---|
+| Pro | The textbook method | Same holiday information as SARIMAX and LightGBM: a fair comparison |
+| Con | Holidays look like normal days | Holidays still distort the MSTL seasons |
+
+## Options — D5: ARIMA order (5c-2)
+| | B. AIC grid at each refit | C. Fixed order, chosen by MAE on the validation year 2022 |
+|---|---|---|
+| Pro | The textbook method; no separate validation | Selects on the real horizon (16–39 h); 12 months; 2022 is before the backtest window |
+| Con | AIC measures the 1-step fit, not our horizon | 2022 is unusual (energy crisis); about 15 min of compute |
+
+Rejected without a test run: a yearly MSTL season (8,766 h). One MSTL fit takes 272 s instead of
+6 s; the trend and d = 1 take the yearly pattern. A fixed order from one month (November 2022)
+was rejected by the owner: one month is too little evidence.
 
 ## Decision
 **D1 = both, A first then B; D2 = A; D3 = B** (owner's choices).
@@ -63,3 +79,53 @@ hourly series. The cut-off limits ARIMA: at 12:00 on D−1, load of hours 00–0
 - The chosen model stays LightGBM diff default (ADR 0019): equal on L1, better on L2.
   The results suggest a combination (SARIMAX for hours 00–08, or an ARIMA correction of the
   LightGBM residual), recorded as an idea, not done.
+
+## Decision — part 2 (MSTL + ARIMA)
+**D4 = B, D5 = C** (owner's choices).
+- `src/models/statistical.py`: MSTL with periods 24 h and 168 h on the training load; the seasons
+  repeat the last fitted week until the next refit (seasonal naive). An ARIMA with the holiday
+  regressors (no weekday dummies: the weekly season holds the weekday effect) models the rest.
+- Horizon: at 12:00 on D−1 the newest known load is hour 08 of D−1, so the hours of day D are
+  16–39 hourly steps ahead (16–38 and 16–40 on the DST days). The k-step Kalman forecast of part 1
+  is called once per step count. Tests: step counts on DST days, no leakage after the cut-off,
+  fast filter equals the slow loop at 16 steps.
+- Order rule, fixed before the run: lowest 2022 MAE, but the simplest order within 1 % of it.
+  `uv run python -m src.evaluation.arima_order` (`reports/arima_order_2022.csv`):
+
+  | Order | MAE 2022 (MW) | Months won | MAE rank | AIC rank |
+  |---|---|---|---|---|
+  | (0,1,0) | 2,665 | 1 | 5 | 6 |
+  | (1,1,0) | 2,680 | 0 | 6 | 5 |
+  | (1,1,1) | 2,648 | 0 | 4 | 4 |
+  | **(2,1,1)** chosen | 2,581 | 10 | 1 | 3 |
+  | (2,1,2) | 2,586 | 0 | 3 | 1 |
+  | (3,1,2) | 2,585 | 1 | 2 | 2 |
+
+  AIC would choose (2,1,2). All orders are within 4 %: the order does not decide the result.
+
+## Consequences — part 2
+- Backtest 2023–2024: MAE 2,686 MW, RMSE 3,991 MW, **rMAE 1.101**, MASE 1.156, bias +184 MW.
+  Worse than the similar-day reference, so it **fails the rule rMAE < 1**: not usable.
+  DM: worse than SARIMAX and the chosen model in all 24 hours (L1 and L2).
+- No bug found (the three tests above). The frozen season is not the main cause: MAE does not grow
+  within the month (days 1–7: 2,809 MW, days 15–21: 2,432 MW, days 22–31: 2,918 MW).
+- Diagnostics, `uv run python -m src.evaluation.mstl_diagnostics` (`reports/mstl_diagnostics.csv`).
+  The error splits into a level part (daily mean error) and a shape part (the rest):
+
+  | MAE (MW) | Normal: level | Normal: shape | Holiday: total | After holiday: total |
+  |---|---|---|---|---|
+  | MSTL + ARIMA | 1,969 | 1,137 | 7,219 | 11,394 |
+  | SARIMAX | 1,038 | 792 | 3,808 | 2,262 |
+  | LightGBM diff (chosen) | 1,090 | 833 | 1,901 | 2,230 |
+
+  1. **Level, normal days.** The level error is about twice that of the other models; the shape
+     error is only 1.4 times. With d = 1 the forecast carries the deseasonalised value of one hour
+     (08:00 on D−1) to all 24 hours of day D; the 2022 table shows that a random walk (0,1,0) is
+     almost as good as (2,1,1). SARIMAX uses the history of each hour, LightGBM the 168 h mean.
+  2. **Holiday leak.** On the validation year 2022, 24 per-hour national-holiday regressors instead
+     of one halve the error on the days after a holiday (11,087 → 5,618 MW) and leave normal days
+     unchanged (2,191 → 2,202 MW). One daily coefficient cannot follow the holiday shape (small at
+     night, large at midday); the rest enters the ARIMA level and d = 1 carries it into the next day.
+     This also supports the untested idea of part 1.
+- Even with perfect holidays, the normal-day MAE (2,268 MW) is far above SARIMAX (1,282) and the
+  chosen model (1,369). The model is closed as a negative result; the chosen model is unchanged.
