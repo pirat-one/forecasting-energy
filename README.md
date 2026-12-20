@@ -5,7 +5,7 @@
 Day-ahead (24 h) forecasting of hourly electricity **load** and **day-ahead prices** in the
 German-Luxembourg bidding zone (DE-LU), with public data from SMARD (Bundesnetzagentur).
 
-> **Status:** Part 1 (load) step 5c done — statistical models (SARIMAX; MSTL + ARIMA as a negative result). The test year 2025 is still closed (ADR 0019).
+> **Status:** Part 1 (load) done — test year 2025 scored once (ADR 0021). Next: Part 2 (day-ahead price).
 > See [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Project plan
@@ -38,12 +38,14 @@ The structure is described in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 14. Check the output: the rule chooses (2,1,1); AIC would choose (2,1,2).
 15. Run `uv run python -m src.evaluation.mstl_diagnostics` to split the MSTL + ARIMA error (about 15 min).
 16. Check the output: after-holiday MAE falls from 11,087 to 5,618 MW with 24 hourly holiday regressors.
+17. Run `uv run python -m src.evaluation.test_year` to score the test year 2025 (about 20 min). Run it after step 11.
+18. Check the output: 8,760 hours, 12 refits, LightGBM diff default MAE 1,500 MW.
 
 ## Results — Part 1, load (validation window 2023–2024)
 
 Day-ahead forecast of hourly load, made with data known at 12:00 on D−1. Rolling-origin backtest:
 monthly refit, expanding window from 2019, 17,544 hours (ADR 0018). The reference for rMAE is
-the similar-day naive (ADR 0015). The test year 2025 is not used yet (ADR 0019).
+the similar-day naive (ADR 0015). The test year 2025 is in the next section.
 
 | Model | MAE (MW) | RMSE (MW) | rMAE | MASE | Bias (MW) |
 |---|---|---|---|---|---|
@@ -86,6 +88,33 @@ so an MAE of 1,411 MW is about 2.7% of it.
 |---|---|
 | ![MAE by hour](reports/figures/mae_by_hour.png) | ![MAE by month](reports/figures/mae_by_month.png) |
 | ![Example week](reports/figures/example_week.png) | ![Residuals](reports/figures/residuals.png) |
+
+## Results — Part 1, test year 2025 (scored once)
+
+Same protocol on 2025: all deployable models, 12 monthly refits, 8,760 hours (ADR 0021). The
+chosen model and the rules were fixed before this run: nothing was tuned or re-chosen on 2025.
+
+| Model | MAE 2025 (MW) | RMSE 2025 (MW) | rMAE 2025 | Bias 2025 (MW) | rMAE 2023–2024 |
+|---|---|---|---|---|---|
+| Similar day (reference) | 2,389 | 3,441 | 1.000 | +41 | 1.000 |
+| Linear, level-difference target | 1,773 | 2,365 | 0.742 | +53 | 0.664 |
+| LightGBM, raw target, default | 1,551 | 1,992 | 0.649 | +82 | 0.628 |
+| SARIMAX per hour, d = 1 | 1,519 | 2,010 | 0.636 | −15 | 0.584 |
+| **LightGBM, level-difference target, default (chosen)** | **1,500** | **1,919** | **0.628** | **−46** | **0.579** |
+| LightGBM, level-difference target, tuned | 1,477 | 1,897 | 0.618 | −74 | 0.577 |
+| MSTL + ARIMA(2,1,1) (fails rMAE < 1) | 2,916 | 4,238 | 1.221 | +404 | 1.101 |
+
+Source: `reports/test_metrics.csv` (all 10 models). The mean load in 2025 is 53.2 GW, so an MAE of 1,500 MW is
+about 2.8% of it.
+
+**Findings**
+- **Generalisation.** The test MAE is 6% higher than on validation. The ranking holds; every model
+  except MSTL + ARIMA beats the reference.
+- **Significance.** The chosen model beats the reference and all linear models (DM p < 0.001).
+  It is not significantly different from SARIMAX (p 0.33, L1).
+- **Honest surprise.** LightGBM tuned is significantly better than the chosen default on 2025
+  (p 0.002, L1), but not on 2023–2024 (p 0.30). The chosen model stays as decided: switching now
+  would be selection leakage. Part 2 tests the tuned setting again.
 
 ## Data
 

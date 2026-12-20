@@ -137,3 +137,12 @@ Add 3–5 lines at the end of each session: what we did, the key concept, one in
   AIC scores the 1-step fit, which is not the question of a 16–39 h forecast.
 - **Interview question:** "Your textbook MSTL + ARIMA lost to a naive forecast. How did you find
   out why, and why did you not keep tuning it?"
+
+## 2026-12-20 — Session 12: test year 2025 scored once (step 7b), Part 1 closed
+- **Done:** all 10 deployable models on 2025 with the backtest protocol (12 monthly refits),
+  rules written in ADR 0021 before the run. Chosen model rMAE 0.628 (validation 0.579), MAE +6%.
+- **Findings:** the ranking holds; SARIMAX is not significantly different from the chosen model.
+  LightGBM tuned is significantly better on 2025 (p 0.002), not on 2023–2024; the choice stays.
+- **Key concept:** a test set answers "how good is the decision I made", not "which model is
+  best". Re-choosing on it is selection leakage and makes the reported number optimistic.
+- **Interview question:** "Your tuned model won on the test year. Why did you not switch to it?"
