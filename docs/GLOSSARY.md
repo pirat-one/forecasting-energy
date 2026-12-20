@@ -4,6 +4,7 @@ One term, one meaning. Use these terms with exactly this meaning in code, docs a
 
 | Term | Definition | Example in this project |
 |---|---|---|
+| **ACF** (autocorrelation function) | The correlation of a series with itself shifted by *k* steps (lag *k*), for each *k*. | ACF of the daily mean residual: 0.52 at lag 1 day (step 7). |
 | **ADR** (Architecture Decision Record) | A short document that records one design decision, its options and its reason. | `docs/adr/0004-timestamps-in-utc.md` |
 | **Availability rule** | The time at which a value of one series is published, so it can be used as a feature. Each series has its own rule (ADR 0014). | Load of hour *t* is known at *t* + 4 h; prices of day D at 13:00 on D−1. |
 | **Backtest** | A test that simulates forecasts in the past, with only the data that was available at each forecast time. | Forecast each day of 2024 from data before 12:00 of the day before. |
@@ -35,6 +36,7 @@ One term, one meaning. Use these terms with exactly this meaning in code, docs a
 | **Level feature** | Mean load of the last 168 hours known at the cut-off (up to 08:00 on D−1). It tells the model the current level of the series. | `load_mw_mean_168h` (ADR 0016). |
 | **Level shift** | A lasting change in the mean of a series (a regime change). It is not an outlier. | Load is about 7% lower from the 2022 energy crisis on. |
 | **Level-difference target** | The target minus the current level feature. The model learns the shape; the forecast adds the level back. | `load_mw − load_mw_mean_168h` (ADR 0017). |
+| **Ljung–Box test** | A test of whether the first *k* autocorrelations of a series are all zero (white noise). A small p-value means the residuals still hold structure. | Lag 7 on the daily mean residual: p < 0.001 (step 7). |
 | **Lock file** | A file with the exact version of every library. | `uv.lock` |
 | **Loss differential** | For one day (or hour): the loss of forecast 1 minus the loss of forecast 2. The DM test checks whether its mean differs from 0. | L1: \|e1\| − \|e2\|; L2: e1² − e2² (ADR 0018). |
 | **MAD** (median absolute deviation) | The median of the absolute distances from the median. A robust measure of spread; 1.4826 × MAD estimates the std of normal data. | Residual robust std 1.35 GW vs std 3.19 GW. |
@@ -46,6 +48,7 @@ One term, one meaning. Use these terms with exactly this meaning in code, docs a
 | **Oracle baseline** | A baseline that uses data not known at the cut-off. Not deployable; it only shows what leakage would give. | Lag 24 h: leaks for 09:00–23:00 of D. |
 | **p-value** | The probability of a result at least this extreme if H0 (no difference) is true. Small (< 0.05) means the difference is unlikely to be chance. | DM p-value of LightGBM against linear. |
 | **Parquet** | A column file format that keeps data types and timezones. | `data/processed/load.parquet` |
+| **Parsimony** | Between models that are not significantly different, choose the simpler one. | LightGBM diff default instead of tuned (ADR 0019). |
 | **Per-hour model** | A separate model for each hour of the day, fitted only on rows of that hour. | 24 OLS models (ADR 0016). |
 | **Release asset** | A file attached to a GitHub Release. Anyone can download it from a fixed URL when the repository is public. | `.../releases/download/data-smard-v1/smard_raw.tar.gz` |
 | **Residual load** | Load minus wind and solar generation. A strong driver of price. | — |

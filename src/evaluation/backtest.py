@@ -20,7 +20,7 @@ from src.evaluation import dm
 from src.evaluation.results import log_result
 from src.features.availability import LOCAL_TZ
 from src.features.build import PROCESSED_DIR, TEST_START
-from src.models import baselines, gbm, linear
+from src.models import baselines, gbm, linear, statistical
 
 FitPredict = Callable[[pd.DataFrame, pd.Series, pd.Series], pd.Series]
 REFIT_STARTS = pd.date_range("2023-01-01", "2025-01-01", freq="MS", tz=LOCAL_TZ).tz_convert("UTC")
@@ -28,7 +28,11 @@ FORECASTS_PATH = PROCESSED_DIR / "backtest_forecasts.parquet"
 GBM_PARAMS_PATH = baselines.REPORTS_DIR / "backtest_gbm_params.csv"
 DM_PATH = baselines.REPORTS_DIR / "backtest_dm_multivariate.csv"
 DM_HOURLY_PATH = baselines.REPORTS_DIR / "backtest_dm_univariate.csv"
-MAIN_PAIRS = [("linear_level", "gbm_diff_tuned"), ("linear_diff", "gbm_diff_tuned")]
+MAIN_PAIRS = [
+    ("linear_level", "gbm_diff_tuned"),
+    ("linear_diff", "gbm_diff_tuned"),
+    ("sarimax", "gbm_diff_default"),
+]
 
 
 def run(features: pd.DataFrame, fit_predict: FitPredict, starts: pd.DatetimeIndex) -> pd.Series:
@@ -56,7 +60,7 @@ def models(gbm_params: list[dict]) -> dict[str, FitPredict]:
         f"gbm_{t}_{s}": partial(gbm_model, target=t, setting=s)
         for t, s in itertools.product(gbm.TARGETS, ("default", "tuned"))
     }
-    return {**linear_models, **gbm_models}
+    return {**linear_models, **gbm_models, "sarimax": statistical.fit_predict}
 
 
 def dm_tables(window: pd.DataFrame, names: list[str]) -> tuple[pd.DataFrame, pd.DataFrame]:
