@@ -35,7 +35,9 @@ Structure, environment, CI, ADRs 0001–0010, docs. ⏸ *New session.*
    Diebold–Mariano test (univariate per hour and multivariate, as in `epftoolbox`) for every
    model comparison (ADR 0015). Monthly refit, expanding window, DM with L1 and L2 (ADR 0018).
    LightGBM diff tuned rMAE 0.577; significantly better than all linear variants. ⏸
-7. **Results** — Metrics table, error plots, residual analysis, README section. ⏸
+7. **Results** ✅ — Metrics table, error plots, residual analysis, README section (ADR 0019).
+   Chosen model: LightGBM diff, default settings. The test year 2025 stays closed until the end of
+   Part 1 (after the statsmodels models of step 5, or after the owner skips them). ⏸
 
 ## Part 2 — Day-ahead price forecasting (DE-LU, SMARD series 4169)
 

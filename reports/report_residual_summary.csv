@@ -1,0 +1,16 @@
+,value
+hours,17544.0
+bias_mw,-61.854
+std_mw,1837.376
+skewness,0.194
+excess_kurtosis,1.391
+p05_mw,-2991.251
+p95_mw,2973.442
+share_abs_over_3000_mw,0.099
+daily_mean_acf_lag1,0.518
+daily_mean_acf_lag7,-0.232
+daily_mean_ljungbox_p_lag7,0.0
+outlier_hours,810.0
+mae_outlier_hours_mw,2200.858
+mae_other_hours_mw,1373.096
+mean_actual_mw,52661.0

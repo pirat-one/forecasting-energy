@@ -23,3 +23,4 @@ and its consequences. Records are never deleted. If a decision changes, a new AD
 | [0016](0016-linear-model-and-level-feature.md) | Linear model: per-hour OLS, yearly refit, level feature for the 2022 shift | Accepted |
 | [0017](0017-lightgbm-global-model.md) | LightGBM: global model, level-difference target, small grid with a default control | Accepted |
 | [0018](0018-rolling-origin-backtest-and-dm-test.md) | Rolling-origin backtest (monthly refit, expanding window) and Diebold–Mariano test | Accepted |
+| [0019](0019-results-chosen-model-and-closed-test-year.md) | Results of Part 1: chosen model (LightGBM diff, default), test year stays closed | Accepted |

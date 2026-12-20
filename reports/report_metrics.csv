@@ -1,0 +1,9 @@
+params.model,mae_mw,rmse_mw,rmae,mase,bias_mw
+similar_day,2439.0,3823.0,1.0,1.049,-100.0
+linear_control,1760.0,2349.0,0.722,0.757,452.0
+linear_level,1650.0,2230.0,0.676,0.71,363.0
+linear_diff,1619.0,2241.0,0.664,0.697,6.0
+gbm_raw_default,1532.0,1990.0,0.628,0.659,403.0
+gbm_raw_tuned,1509.0,1959.0,0.619,0.649,388.0
+gbm_diff_default,1411.0,1838.0,0.579,0.607,-62.0
+gbm_diff_tuned,1407.0,1830.0,0.577,0.606,-52.0

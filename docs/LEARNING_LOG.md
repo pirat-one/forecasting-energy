@@ -101,3 +101,15 @@ Add 3–5 lines at the end of each session: what we did, the key concept, one in
   daily loss differential is larger than chance, and the loss defines "better".
 - **Interview question:** "Your two models differ by 4 MW of MAE. How do you decide whether
   one is really better, and why can the answer depend on L1 vs L2 loss?"
+
+## 2026-12-20 — Session 10: results of Part 1 (step 7)
+- **Done:** `src/evaluation/report.py` (metrics table, MAE by hour, month and day type, example
+  week, residual analysis), tests, ADR 0019, README results section. Chosen model: LightGBM diff
+  default (rMAE 0.579); tuned is not significantly better. 2025 stays closed.
+- **Findings:** errors grow on special days (workday 1,339 MW, Christmas period 2,057 MW). The
+  daily mean residual is autocorrelated (lag 1: 0.52) because the newest known load is 40 h old.
+  The worst days are whole-day level errors, often on hours flagged as outliers (Easter 2024).
+- **Key concept:** residual analysis asks what structure the model leaves behind; an
+  autocorrelated residual shows information the model could still use.
+- **Interview question:** "Your residuals are autocorrelated at lag 1 day. What does that tell
+  you, and why can your model not use yesterday's error?"

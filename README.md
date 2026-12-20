@@ -5,7 +5,8 @@
 Day-ahead (24 h) forecasting of hourly electricity **load** and **day-ahead prices** in the
 German-Luxembourg bidding zone (DE-LU), with public data from SMARD (Bundesnetzagentur).
 
-> **Status:** step 2 — EDA of load done. No model results yet. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
+> **Status:** Part 1 (load) step 7 — results on the 2023–2024 backtest. The test year 2025 is still closed (ADR 0019).
+> See [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Project plan
 
@@ -29,7 +30,49 @@ The structure is described in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 7. Run `uv run python -m src.features.build` to write `data/processed/*.parquet` and `data/sample/*.csv`.
 8. Check the output: 61,368 rows per table, 167 rows per sample, 2,505 load outlier hours (4.8%).
 
-Result commands are added in the next steps.
+9. Run `uv run python -m src.evaluation.backtest` to run the rolling-origin backtest (about 7 min).
+10. Check the output: 17,544 hours, 24 refits, LightGBM diff default MAE 1,411 MW.
+11. Run `uv run python -m src.evaluation.report` to write the results tables and figures.
+12. Check the output: `reports/report_*.csv` and 4 figures in `reports/figures/`.
+
+## Results — Part 1, load (validation window 2023–2024)
+
+Day-ahead forecast of hourly load, made with data known at 12:00 on D−1. Rolling-origin backtest:
+monthly refit, expanding window from 2019, 17,544 hours (ADR 0018). The reference for rMAE is
+the similar-day naive (ADR 0015). The test year 2025 is not used yet (ADR 0019).
+
+| Model | MAE (MW) | RMSE (MW) | rMAE | MASE | Bias (MW) |
+|---|---|---|---|---|---|
+| Similar day (reference) | 2,439 | 3,823 | 1.000 | 1.049 | −100 |
+| Linear, control | 1,760 | 2,349 | 0.722 | 0.757 | +452 |
+| Linear, level feature | 1,650 | 2,230 | 0.676 | 0.710 | +363 |
+| Linear, level-difference target | 1,619 | 2,241 | 0.664 | 0.697 | +6 |
+| LightGBM, raw target, default | 1,532 | 1,990 | 0.628 | 0.659 | +403 |
+| LightGBM, raw target, tuned | 1,509 | 1,959 | 0.619 | 0.649 | +388 |
+| **LightGBM, level-difference target, default (chosen)** | **1,411** | **1,838** | **0.579** | **0.607** | **−62** |
+| LightGBM, level-difference target, tuned | 1,407 | 1,830 | 0.577 | 0.606 | −52 |
+
+Source: `reports/report_metrics.csv`. The mean load is 52.7 GW (`reports/report_residual_summary.csv`),
+so an MAE of 1,411 MW is about 2.7% of it.
+
+**Findings**
+- **Level shift.** Load fell about 8% in 2022. Predicting load minus its recent 168 h mean
+  (level-difference target) removes the bias for both model types (ADR 0016, 0017).
+- **Significance.** The chosen model beats every linear model and the raw-target LightGBM
+  (Diebold–Mariano, p < 0.001, L1 and L2 loss). Tuning gives no significant gain (p 0.30), so the
+  simpler default model is the chosen one (ADR 0019).
+- **Special days.** MAE by day type: workday 1,339 MW, weekend 1,494, bridge day 1,517,
+  national holiday 1,745, Christmas period 2,057. The similar-day reference reaches 10,256 MW
+  on national holidays (`reports/report_mae_by_day_type.csv`).
+- **Residuals.** Almost symmetric, with heavier tails than a normal distribution. The daily mean
+  error is autocorrelated (lag 1: 0.52): an error lasts a few days, because the newest load
+  known at the cut-off is 40 h old. The worst days are whole-day level errors, often on hours
+  flagged as outliers, such as Easter Sunday 2024 (`reports/report_worst_days.csv`).
+
+| | |
+|---|---|
+| ![MAE by hour](reports/figures/mae_by_hour.png) | ![MAE by month](reports/figures/mae_by_month.png) |
+| ![Example week](reports/figures/example_week.png) | ![Residuals](reports/figures/residuals.png) |
 
 ## Data
 
