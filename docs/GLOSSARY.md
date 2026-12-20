@@ -10,6 +10,7 @@ One term, one meaning. Use these terms with exactly this meaning in code, docs a
 | **Backtest** | A test that simulates forecasts in the past, with only the data that was available at each forecast time. | Forecast each day of 2024 from data before 12:00 of the day before. |
 | **Baseline** | The simplest reasonable model. Every other model must beat it. | Similar-day naive (ADR 0015). |
 | **Bias** (mean error) | Mean of forecast minus actual. Positive means the model forecasts too high. | Linear model, level variant: +400 MW on 2023–2024. |
+| **Differencing** (d) | Modelling the change from one period to the next instead of the value. It removes a level shift from the series. | SARIMAX with d = 1 models the day-to-day change of each hour's load (ADR 0020). |
 | **Diebold–Mariano test** (DM test) | A statistical test of whether two forecasts have the same expected loss, on the series of their loss differences. | Is similar-day really better than 168 h on 2023–2024? (step 6) |
 | **Bidding zone** | An area with one wholesale electricity price. | DE-LU (Germany and Luxembourg). |
 | **Bridge day** | A working day between a holiday and a weekend. Many people take it off, so load is low. | Friday after Ascension Day. |
@@ -31,6 +32,7 @@ One term, one meaning. Use these terms with exactly this meaning in code, docs a
 | **Hyperparameter** | A setting of the model that we choose; the model does not learn it from the data. | `num_leaves`, `min_child_samples`, `learning_rate`. |
 | **Idempotent** | An operation that gives the same result if you run it once or many times. | A second download run fetches 0 files. |
 | **IQR** (interquartile range) | Q3 − Q1, the spread of the middle 50% of the values. Tukey fences flag values below Q1 − k·IQR or above Q3 + k·IQR. | k = 3.0 on the seasonal residual (ADR 0012). |
+| **Kalman filter** | The algorithm that updates the state of a state-space model (such as SARIMAX) one observation at a time. Its predicted state at *t* uses only data before *t*. | One filter pass gives every 1- and 2-day-ahead SARIMAX forecast of a month (ADR 0020). |
 | **Lag** | A past value of the target, used as a feature. | Load 168 hours before. |
 | **Leakage** | Use of information that is not available at the cut-off. It gives test results that are too good. | Use of actual wind generation of day D. |
 | **Level feature** | Mean load of the last 168 hours known at the cut-off (up to 08:00 on D−1). It tells the model the current level of the series. | `load_mw_mean_168h` (ADR 0016). |
@@ -55,6 +57,7 @@ One term, one meaning. Use these terms with exactly this meaning in code, docs a
 | **rMAE** (relative MAE) | MAE divided by the MAE of the reference forecast on the same period. Below 1 means better than the reference on the same days (as in `epftoolbox`). | rMAE 1.024 of seasonal naive 168 h on 2023–2024. |
 | **RMSE** (root mean squared error) | The square root of the mean squared error. It penalises large errors more than MAE. | — |
 | **Rolling-origin** | A backtest in which the forecast start point moves forward step by step. | One origin per day. |
+| **SARIMAX** | Seasonal ARIMA with exogenous variables: the value depends on its own past values (AR), past errors (MA), a seasonal version of both, and regressors. | SARIMAX(1,1,1)x(1,0,1,7) per local hour, with holiday features (ADR 0020). |
 | **Seasonal naive** | A forecast that repeats the value of one season before. | Load at the same hour 168 h before. |
 | **Seasonal residual** | The value minus its expected seasonal value. Here: load minus the median of the same year, month and hour of week. | −30 GW on 25 December. |
 | **Selection bias** | An error estimate that is too optimistic because the same data chose the model and scored it. A form of leakage. | Never tune on 2023–2024. |
