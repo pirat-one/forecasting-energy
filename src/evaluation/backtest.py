@@ -32,6 +32,8 @@ MAIN_PAIRS = [
     ("linear_level", "gbm_diff_tuned"),
     ("linear_diff", "gbm_diff_tuned"),
     ("sarimax", "gbm_diff_default"),
+    ("mstl_arima", "gbm_diff_default"),
+    ("mstl_arima", "sarimax"),
 ]
 
 
@@ -60,7 +62,12 @@ def models(gbm_params: list[dict]) -> dict[str, FitPredict]:
         f"gbm_{t}_{s}": partial(gbm_model, target=t, setting=s)
         for t, s in itertools.product(gbm.TARGETS, ("default", "tuned"))
     }
-    return {**linear_models, **gbm_models, "sarimax": statistical.fit_predict}
+    return {
+        **linear_models,
+        **gbm_models,
+        "sarimax": statistical.fit_predict,
+        "mstl_arima": statistical.mstl_arima_fit_predict,
+    }
 
 
 def dm_tables(window: pd.DataFrame, names: list[str]) -> tuple[pd.DataFrame, pd.DataFrame]:

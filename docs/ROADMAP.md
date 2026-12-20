@@ -31,8 +31,10 @@ Structure, environment, CI, ADRs 0001–0010, docs. ⏸ *New session.*
      rMAE 0.727 (control), 0.685 (level). A bias of about +400 MW remains. ⏸
    - **5b. LightGBM** ✅ — One global model, raw vs level-difference target, defaults vs small grid
      (ADR 0017). rMAE 0.581 (diff, tuned). The level-difference target removes the bias; tuning gains little. ⏸
-   - **5c. Statistical models (ADR 0020)** — 5c-1 ✅ per-hour SARIMAX, d = 1: rMAE 0.584, equal to
-     LightGBM on L1, worse on L2 and on holidays; better on hours 00–08. 5c-2: MSTL + ARIMA. ⏸
+   - **5c. Statistical models (ADR 0020)** ✅ — 5c-1 per-hour SARIMAX, d = 1: rMAE 0.584, equal to
+     LightGBM on L1, worse on L2 and on holidays; better on hours 00–08. 5c-2 MSTL + ARIMA(2,1,1),
+     order chosen on 2022: rMAE 1.101, fails rMAE < 1 (level carried from one hour; holiday leak).
+     Negative result. ⏸
 6. **Validation** ✅ — Rolling-origin backtest with the cut-off at 12:00 D−1. No shuffle, no leakage.
    Diebold–Mariano test (univariate per hour and multivariate, as in `epftoolbox`) for every
    model comparison (ADR 0015). Monthly refit, expanding window, DM with L1 and L2 (ADR 0018).

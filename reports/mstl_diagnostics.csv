@@ -1,0 +1,7 @@
+,after holiday,after holiday,after holiday,holiday,holiday,holiday,normal,normal,normal
+,level,shape,total,level,shape,total,level,shape,total
+backtest 2023-2024: mstl_arima,11346.0,1493.0,11394.0,6894.0,2959.0,7219.0,1969.0,1137.0,2268.0
+backtest 2023-2024: sarimax,1880.0,1426.0,2262.0,3527.0,1749.0,3808.0,1038.0,792.0,1282.0
+backtest 2023-2024: gbm_diff_default,1786.0,1334.0,2230.0,1521.0,1173.0,1901.0,1090.0,833.0,1369.0
+validation 2022: daily holiday regressor,10904.0,1569.0,11087.0,6367.0,2580.0,6632.0,1914.0,1035.0,2191.0
+validation 2022: 24 hourly regressors,5356.0,1569.0,5618.0,5294.0,2062.0,5529.0,1931.0,1035.0,2202.0
