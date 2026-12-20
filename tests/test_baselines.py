@@ -64,3 +64,13 @@ def test_forecast_copies_the_source_value_to_the_target_hour() -> None:
     result = baselines.forecasts(load)
     assert result["seasonal_naive_168h"].iloc[199] == 199 - 168
     assert result["seasonal_naive_168h"].iloc[:168].isna().all()
+
+
+def test_scales_split_at_the_given_window_start() -> None:
+    # Piecewise-constant load: copies are exact except across the level step.
+    index = pd.date_range("2024-11-01", "2025-03-01", freq="h", tz="UTC", inclusive="left")
+    load = pd.Series(1.0, index=index)
+    load[load.index >= pd.Timestamp("2025-01-01", tz="UTC")] = 2.0  # level step at the split
+    rmae_scale, mase_scale = baselines.scales(load, pd.Timestamp("2025-01-15", tz="UTC"))
+    assert rmae_scale == 0.0  # window starts > 168 h after the step: copies are exact
+    assert mase_scale > 0.0  # the step falls before the window start

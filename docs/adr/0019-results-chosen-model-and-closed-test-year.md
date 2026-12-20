@@ -51,4 +51,4 @@ CLAUDE.md allows the test year 2025 only after the model is chosen. The statisti
   Sunday 2024 (21 of 24 hours flagged) is the worst day.
 - MAE is highest at 10:00–16:00 local time, for all models.
 - 2025 is scored once, at the end of Part 1, after the statsmodels step or after the owner
-  decides to skip it.
+  decides to skip it. Done in ADR 0021: chosen model rMAE 0.628 on 2025.

@@ -42,6 +42,9 @@ Structure, environment, CI, ADRs 0001–0010, docs. ⏸ *New session.*
 7. **Results** ✅ — Metrics table, error plots, residual analysis, README section (ADR 0019).
    Chosen model: LightGBM diff, default settings. The test year 2025 stays closed until the end of
    Part 1 (after the statsmodels models of step 5, or after the owner skips them). ⏸
+   - **7b. Test year 2025 (ADR 0021)** ✅ — All deployable models, scored once with the backtest
+     protocol. Chosen model rMAE 0.628 (validation 0.579); the ranking holds. LightGBM tuned is
+     significantly better on 2025 (p 0.002), but the chosen model does not change. **Part 1 done.** ⏸
 
 ## Part 2 — Day-ahead price forecasting (DE-LU, SMARD series 4169)
 

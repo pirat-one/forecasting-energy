@@ -36,6 +36,8 @@ One term, one meaning. Use these terms with exactly this meaning in code, docs a
 | **Kalman filter** | The algorithm that updates the state of a state-space model (such as SARIMAX) one observation at a time. Its predicted state at *t* uses only data before *t*. | One filter pass gives every 1- and 2-day-ahead SARIMAX forecast of a month (ADR 0020). |
 | **Lag** | A past value of the target, used as a feature. | Load 168 hours before. |
 | **Leakage** | Use of information that is not available at the cut-off. It gives test results that are too good. | Use of actual wind generation of day D. |
+| **Selection leakage** | Leakage through a choice: picking a model or setting because it scores best on the test set. The test score is then optimistic. | Switching to LightGBM tuned because it wins on 2025 (ADR 0021 forbids it). |
+| **Test set** (hold-out) | Data used once, after the model is chosen, to estimate the error on new data. Never used to choose or tune. | Calendar year 2025 (ADR 0021). |
 | **Level feature** | Mean load of the last 168 hours known at the cut-off (up to 08:00 on D−1). It tells the model the current level of the series. | `load_mw_mean_168h` (ADR 0016). |
 | **Level shift** | A lasting change in the mean of a series (a regime change). It is not an outlier. | Load is about 7% lower from the 2022 energy crisis on. |
 | **Level error / shape error** | The daily mean of the forecast errors (level) and the errors minus that mean (shape). | MSTL + ARIMA, normal days: level 1,969 MW, shape 1,137 MW (ADR 0020). |

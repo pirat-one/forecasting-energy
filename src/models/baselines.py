@@ -85,10 +85,10 @@ def score(frame: pd.DataFrame, name: str, rmae_scale: float, mase_scale: float) 
     }
 
 
-def scales(load: pd.Series) -> tuple[float, float]:
+def scales(load: pd.Series, window_start: pd.Timestamp = WINDOW_START) -> tuple[float, float]:
     """rMAE scale (similar-day MAE on the window) and MASE scale (similar-day MAE before it)."""
     reference = forecasts(load).dropna()
-    in_window = reference.index >= WINDOW_START
+    in_window = reference.index >= window_start
     rmae_scale = mae(reference["actual"][in_window], reference[REFERENCE][in_window])
     mase_scale = mae(reference["actual"][~in_window], reference[REFERENCE][~in_window])
     return rmae_scale, mase_scale
