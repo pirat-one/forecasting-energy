@@ -113,3 +113,15 @@ Add 3–5 lines at the end of each session: what we did, the key concept, one in
   autocorrelated residual shows information the model could still use.
 - **Interview question:** "Your residuals are autocorrelated at lag 1 day. What does that tell
   you, and why can your model not use yesterday's error?"
+
+## 2026-12-20 — Session 10 (cont.): per-hour SARIMAX (step 5c-1)
+- **Done:** `src/models/statistical.py` (24 per-hour SARIMAX(1,1,1)x(1,0,1,7), holiday features,
+  monthly refit), a test that the fast Kalman forecast equals a slow re-filter loop, ADR 0020.
+  rMAE 0.584 vs 0.579 for the chosen LightGBM: not significant on L1 (p 0.35), worse on L2 (p 0.03).
+- **Finding:** the forecast horizon decides the winner. Hours 00–08 are known at the cut-off, so
+  SARIMAX forecasts them 1 day ahead and wins (1,162 vs 1,302 MW). It loses on hours 09–23 and on
+  holidays (4,041 vs 1,745 MW).
+- **Key concept:** an ARIMA model is strongest with the newest observation; the cut-off decides
+  how new that observation is, hour by hour.
+- **Interview question:** "Your SARIMAX beats LightGBM at night but loses in the afternoon. Why,
+  and how would you use both?"
