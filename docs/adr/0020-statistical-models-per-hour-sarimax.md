@@ -129,3 +129,5 @@ was rejected by the owner: one month is too little evidence.
      This also supports the untested idea of part 1.
 - Even with perfect holidays, the normal-day MAE (2,268 MW) is far above SARIMAX (1,282) and the
   chosen model (1,369). The model is closed as a negative result; the chosen model is unchanged.
+- **Update (ADR 0023):** with HAC variance the L2 result is p 0.076 (Holm 0.23): the chosen model
+  is no longer significantly better than SARIMAX.

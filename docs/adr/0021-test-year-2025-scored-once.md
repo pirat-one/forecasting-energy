@@ -46,3 +46,5 @@ which models to score on 2025, and how to refit them during 2025.
   national holiday 2,331, bridge day 1,456, Christmas period 1,798. On the Christmas period
   linear diff fails (4,571 MW); on the 96 bridge-day hours it is better (1,298 MW).
 - `report.py` still shows the validation rows only: the test rows have another `refit` label.
+- **Update (ADR 0023):** with HAC variance and Holm, tuned beats default on L1 only (Holm 0.015);
+  the chosen model no longer beats LightGBM raw default (Holm 0.22).

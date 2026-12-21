@@ -12,6 +12,8 @@ One term, one meaning. Use these terms with exactly this meaning in code, docs a
 | **Bias** (mean error) | Mean of forecast minus actual. Positive means the model forecasts too high. | Linear model, level variant: +400 MW on 2023–2024. |
 | **Differencing** (d) | Modelling the change from one period to the next instead of the value. It removes a level shift from the series. | SARIMAX with d = 1 models the day-to-day change of each hour's load (ADR 0020). |
 | **Diebold–Mariano test** (DM test) | A statistical test of whether two forecasts have the same expected loss, on the series of their loss differences. | Is similar-day really better than 168 h on 2023–2024? (step 6) |
+| **HAC variance** (heteroskedasticity- and autocorrelation-consistent, Newey–West) | A variance of a mean that adds weighted autocovariances, so autocorrelated data do not give a too small variance. Lag L = floor(4 (N/100)^(2/9)). | Why does the DM p-value of SARIMAX vs the chosen model grow from 0.032 to 0.076? (step 8a) |
+| **Holm correction** | A step-down correction for many tests: sort the p-values, multiply the k-th smallest by (m − k + 1), keep them monotone. It controls the family-wise error rate. | Which of the ten reported DM claims stay significant together? (step 8a) |
 | **Bidding zone** | An area with one wholesale electricity price. | DE-LU (Germany and Luxembourg). |
 | **Bridge day** | A working day between a holiday and a weekend. Many people take it off, so load is low. | Friday after Ascension Day. |
 | **Checksum** | A short fingerprint computed from the bytes of a file (here SHA-256). If one byte changes, the checksum changes. | A row in `data/raw/smard/manifest.csv`. |

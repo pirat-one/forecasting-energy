@@ -47,7 +47,7 @@ Structure, environment, CI, ADRs 0001–0010, docs. ⏸ *New session.*
      significantly better on 2025 (p 0.002), but the chosen model does not change. ⏸
 8. **Evaluation hardening (ADR 0022)** — No new model information; fix the measurement first.
    - 8a. DM test with HAC (Newey–West) variance and a Holm correction for many comparisons;
-     recompute every DM table.
+     recompute every DM table. ✅ (ADR 0023) Chosen vs SARIMAX on L2 is no longer significant.
    - 8b. Professional benchmark: ENTSO-E day-ahead total load forecast on the same windows.
      **Check first:** ENTSO-E token in `.env` or the environment secrets; allowed host.
    - 8c. Probabilistic forecast: P10/P50/P90, pinball loss, coverage; calibrated on backtest residuals.
@@ -65,6 +65,7 @@ Structure, environment, CI, ADRs 0001–0010, docs. ⏸ *New session.*
    - 9c. Combination of SARIMAX and LightGBM.
    - 9d. Re-select the model on 2023–2025, with the HAC DM test of 8a.
    - 9e. Write the rules, then score 2026-01-01 to 2026-11-30 once (as ADR 0021).
+     Score the Christmas period of December 2026 later, as an addendum, when its data is available.
    - 9f. Final README results. **Part 1 done.** ⏸
 
 ## Part 2 — Day-ahead price forecasting (DE-LU, SMARD series 4169)
