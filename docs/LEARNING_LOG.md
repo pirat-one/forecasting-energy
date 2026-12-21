@@ -154,3 +154,12 @@ Add 3–5 lines at the end of each session: what we did, the key concept, one in
 - **Key concept:** autocorrelated loss differentials carry less information than N independent
   days, so the naive variance is too small and p-values are too optimistic.
 - **Interview question:** "Why can a DM test on daily errors be wrong, and how did you fix it?"
+
+## 2026-12-21 — Session 14: professional benchmark, TSO load forecast (step 8b)
+- **Done:** checked that SMARD filter 411 equals the ENTSO-E day-ahead load forecast for Germany
+  (0 MW on 48 hours; DE-LU differs by the load of Luxembourg); added 411 to `SERIES`; new
+  `benchmark.py` scores it on the saved forecasts of 2023–2024 and 2025 (ADR 0024).
+- **Findings:** TSO rMAE 0.80 / 0.81 against 0.58 / 0.63 of the chosen model; DM p < 0.0001.
+- **Key concept:** a benchmark must have the same target, region and hours; check the source
+  before you trust a label (DE vs DE-LU changes the error by ~500 MW).
+- **Interview question:** "Your model beats the grid operators. Why should I believe it?"

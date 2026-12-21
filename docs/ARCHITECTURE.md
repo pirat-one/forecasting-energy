@@ -18,7 +18,7 @@ SMARD API ──► src/data/smard.py ──► data/raw/smard/{id}_{region}_hou
                                          ├─► src/data/quality.py ──► notebooks/01_eda_load.ipynb  (checks, EDA)
                                          │
                                          ▼
-   src/features/build.py ──► data/processed/smard_clean.parquet   (7 series + load_outlier_flag)
+   src/features/build.py ──► data/processed/smard_clean.parquet   (8 series incl. TSO load forecast + load_outlier_flag)
                          └─► data/processed/features_load.parquet (target, calendar, holidays, lags, level)
                          └─► data/sample/*_sample.csv  (last week of March 2024, 167 rows)
                                          │
@@ -40,6 +40,9 @@ SMARD API ──► src/data/smard.py ──► data/raw/smard/{id}_{region}_hou
                                          ▼
    src/evaluation/test_year.py ──► reports/results.csv, reports/test_*.csv  (test year 2025, run once; ADR 0021)
                                └─► data/processed/test_forecasts.parquet
+                                         │
+                                         ▼
+   src/evaluation/benchmark.py ──► reports/results.csv, reports/benchmark_*.csv  (TSO forecast, SMARD 411; ADR 0024)
 ```
 
 ## Folders
@@ -49,7 +52,7 @@ SMARD API ──► src/data/smard.py ──► data/raw/smard/{id}_{region}_hou
 | `src/data/` | Download and load modules, one per source (ADR 0005). `smard.py`: download, manifest, loader. `quality.py`: gaps, DST, flat runs, seasonal residual, outlier flags (ADR 0012) | Yes |
 | `src/features/` | `availability.py`: cut-off and per-series availability rules. `calendar.py`: calendar and holiday features. `lags.py`: lags and the level feature, checked against the rules. `build.py`: cleaning and output files (ADR 0014) | Yes |
 | `src/models/` | `baselines.py`: source-hour rules of the baselines, scoring of the 2023–2024 window, diagnostics (ADR 0015). `linear.py`: 24 per-hour OLS models, yearly refit, control and level variants (ADR 0016). `gbm.py`: one global LightGBM model, raw and level-difference targets, default and tuned settings (ADR 0017). `statistical.py`: 24 per-hour SARIMAX models, k-day-ahead forecasts from the Kalman filter; MSTL + ARIMA on the hourly series, 16–39 h ahead (ADR 0020) | Yes |
-| `src/evaluation/` | `metrics.py`: MAE, RMSE, scaled MAE (rMAE, MASE). `results.py`: `log_result()` (ADR 0010). `backtest.py`: rolling-origin backtest, monthly refit, expanding window. `dm.py`: Diebold–Mariano test, univariate and multivariate, L1 and L2 (ADR 0018). `arima_order.py`: ARIMA order of MSTL + ARIMA chosen on the validation year 2022. `mstl_diagnostics.py`: level/shape error split and holiday-leak test (ADR 0020). `report.py`: results tables, error plots, residual analysis of the chosen model (ADR 0019). `test_year.py`: all deployable models on the test year 2025, same protocol as the backtest, run once (ADR 0021) | Yes |
+| `src/evaluation/` | `metrics.py`: MAE, RMSE, scaled MAE (rMAE, MASE). `results.py`: `log_result()` (ADR 0010). `backtest.py`: rolling-origin backtest, monthly refit, expanding window. `dm.py`: Diebold–Mariano test, univariate and multivariate, L1 and L2 (ADR 0018). `arima_order.py`: ARIMA order of MSTL + ARIMA chosen on the validation year 2022. `mstl_diagnostics.py`: level/shape error split and holiday-leak test (ADR 0020). `report.py`: results tables, error plots, residual analysis of the chosen model (ADR 0019). `test_year.py`: all deployable models on the test year 2025, same protocol as the backtest, run once (ADR 0021). `benchmark.py`: TSO day-ahead load forecast against the chosen model on both windows, from the saved forecasts (ADR 0024) | Yes |
 | `tests/` | Unit tests; no network access (ADR 0008) | Yes |
 | `notebooks/` | Exploration only, numbered `01_`, `02_`, ... (ADR 0009). `01_eda_load.ipynb`: EDA of load | Yes |
 | `data/raw/` | Downloaded files, never edited (ADR 0003) | No |

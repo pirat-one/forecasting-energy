@@ -28,3 +28,4 @@ and its consequences. Records are never deleted. If a decision changes, a new AD
 | [0021](0021-test-year-2025-scored-once.md) | Test year 2025: all deployable models, scored once with the backtest protocol | Accepted |
 | [0022](0022-part-1-hardening-and-hold-out-2026.md) | Part 1 hardening (steps 8–9), new hold-out 2026-01 to 2026-11, imbalance-cost metric | Accepted |
 | [0023](0023-dm-test-hac-variance-and-holm.md) | DM test with HAC (Newey–West) variance and Holm for reported claims | Accepted |
+| [0024](0024-tso-load-forecast-benchmark.md) | Professional benchmark: TSO day-ahead load forecast from SMARD filter 411 | Accepted |

@@ -40,6 +40,8 @@ The structure is described in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 16. Check the output: after-holiday MAE falls from 11,087 to 5,618 MW with 24 hourly holiday regressors.
 17. Run `uv run python -m src.evaluation.test_year` to score the test year 2025 (about 20 min). Run it after step 11.
 18. Check the output: 8,760 hours, 12 refits, LightGBM diff default MAE 1,500 MW.
+19. Run `uv run python -m src.evaluation.benchmark` to score the TSO forecast (SMARD 411). Run it after step 17.
+20. Check the output: TSO MAE 1,953 MW on 2023–2024 and 1,933 MW on 2025.
 
 ## Results — Part 1, load (validation window 2023–2024)
 
@@ -117,11 +119,18 @@ about 2.8% of it.
   (p 0.003 L1, Holm 0.015; not on L2), but not on 2023–2024 (p 0.32). The chosen model stays as decided: switching now
   would be selection leakage. Part 2 tests the tuned setting again.
 
+**Professional benchmark (ADR 0024).** The day-ahead load forecast of the German grid operators
+(TSO, published on ENTSO-E; SMARD filter 411) has MAE 1,953 MW (rMAE 0.801) on 2023–2024 and
+1,933 MW (rMAE 0.809, bias +396 MW) on 2025. The chosen model is significantly better on both windows
+(DM HAC p < 0.0001, L1 and L2) and is never significantly worse in any hour. The comparison is
+conservative: SMARD keeps no issue time, so a late TSO revision would favour the benchmark.
+Source: `reports/benchmark_metrics.csv`, `reports/benchmark_dm.csv`, `reports/benchmark_hourly.csv`.
+
 ## Data
 
 Source: **Bundesnetzagentur | SMARD.de**, licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([terms](https://www.smard.de/home/datennutzung)).
-Period 2019-01-01 to 2025-12-31 (Europe/Berlin), hourly: load (`410`), day-ahead price DE-LU (`4169`)
+Period 2019-01-01 to 2025-12-31 (Europe/Berlin), hourly: load (`410`), TSO load forecast (`411`, benchmark only), day-ahead price DE-LU (`4169`)
 and published generation forecasts (`122`, `123`, `3791`, `125`, `5097`). Raw files are not in git.
 A snapshot of the unchanged raw files is a GitHub Release asset (`data-smard-v1`), built by the
 `Data snapshot` workflow (ADR 0013).

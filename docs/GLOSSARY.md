@@ -70,6 +70,7 @@ One term, one meaning. Use these terms with exactly this meaning in code, docs a
 | **Seasonal residual** | The value minus its expected seasonal value. Here: load minus the median of the same year, month and hour of week. | −30 GW on 25 December. |
 | **Selection bias** | An error estimate that is too optimistic because the same data chose the model and scored it. A form of leakage. | Never tune on 2023–2024. |
 | **Similar-day naive** | Copies the newest similar day known at the cut-off: D−2 for Wed–Fri, D−7 otherwise. The standard EPF naive (D−1 / D−7) moved to D−2. Reference of rMAE and MASE. | MAE 2,439 MW on 2023–2024. |
+| **TSO forecast** (transmission system operator) | The day-ahead total load forecast that the four German grid operators publish on ENTSO-E (document A65). Our professional benchmark. | SMARD filter 411; rMAE 0.80 on 2023–2024 (ADR 0024). |
 | **UTC** | Coordinated Universal Time. It has no clock changes. | All stored timestamps. |
 | **Validation slice** | The last part of the training rows, kept out of the fit and used only for choices (trees, hyperparameters). Always temporal. | 2022 for scored year 2023 (ADR 0017). |
 | **Vintage** | The version of a data value at one publication time. A revised value is a new vintage. | We use the latest vintage of load, not the first one published (ADR 0014). |
