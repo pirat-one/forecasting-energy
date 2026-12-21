@@ -47,7 +47,7 @@ Structure, environment, CI, ADRs 0001–0010, docs. ⏸ *New session.*
      significantly better on 2025 (p 0.002), but the chosen model does not change. ⏸
 8. **Evaluation hardening (ADR 0022)** — No new model information; fix the measurement first.
    - 8a. DM test with HAC (Newey–West) variance and a Holm correction for many comparisons;
-     recompute every DM table.
+     recompute every DM table. ✅ (ADR 0023) Chosen vs SARIMAX on L2 is no longer significant.
    - 8b. Professional benchmark: ENTSO-E day-ahead total load forecast on the same windows.
      **Check first:** ENTSO-E token in `.env` or the environment secrets; allowed host.
    - 8c. Probabilistic forecast: P10/P50/P90, pinball loss, coverage; calibrated on backtest residuals.

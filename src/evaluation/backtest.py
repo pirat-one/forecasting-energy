@@ -6,6 +6,8 @@
   the whole month. 24 refits.
 - Every model is a function `fit_predict(features, train, scored) -> forecast (MW)`.
 - DM tests (src/evaluation/dm.py) compare every pair, with L1 (main) and L2 (check) loss.
+  Holm correction only over CLAIMS (the pairs the README and ADRs report), per loss norm, and over
+  the 24 hours of each pair of MAIN_PAIRS (ADR 0023). The full matrix stays raw: exploratory.
 
 Run: uv run python -m src.evaluation.backtest   (needs: uv run python -m src.features.build)
 """
@@ -15,6 +17,7 @@ from collections.abc import Callable
 from functools import partial
 
 import pandas as pd
+from statsmodels.stats.multitest import multipletests
 
 from src.evaluation import dm
 from src.evaluation.results import log_result
@@ -28,6 +31,7 @@ FORECASTS_PATH = PROCESSED_DIR / "backtest_forecasts.parquet"
 GBM_PARAMS_PATH = baselines.REPORTS_DIR / "backtest_gbm_params.csv"
 DM_PATH = baselines.REPORTS_DIR / "backtest_dm_multivariate.csv"
 DM_HOURLY_PATH = baselines.REPORTS_DIR / "backtest_dm_univariate.csv"
+DM_CLAIMS_PATH = baselines.REPORTS_DIR / "backtest_dm_claims.csv"
 MAIN_PAIRS = [
     ("linear_level", "gbm_diff_tuned"),
     ("linear_diff", "gbm_diff_tuned"),
@@ -35,6 +39,22 @@ MAIN_PAIRS = [
     ("mstl_arima", "gbm_diff_default"),
     ("mstl_arima", "sarimax"),
 ]
+# Reported claims (forecast_1, forecast_2): "forecast 2 is more accurate than forecast 1".
+CHOSEN = "gbm_diff_default"
+CLAIMS = [
+    *[(name, CHOSEN) for name in ("similar_day", "linear_control", "linear_level", "linear_diff")],
+    ("gbm_raw_default", CHOSEN),
+    ("gbm_raw_default", "gbm_raw_tuned"),
+    ("gbm_diff_default", "gbm_diff_tuned"),
+    ("linear_level", "linear_diff"),
+    ("sarimax", CHOSEN),
+    ("mstl_arima", CHOSEN),
+]
+
+
+def holm(p: pd.Series) -> pd.Series:
+    """Holm-adjusted p-values (family-wise error rate)."""
+    return pd.Series(multipletests(p, method="holm")[1], index=p.index)
 
 
 def run(features: pd.DataFrame, fit_predict: FitPredict, starts: pd.DatetimeIndex) -> pd.Series:
@@ -70,9 +90,12 @@ def models(gbm_params: list[dict]) -> dict[str, FitPredict]:
     }
 
 
-def dm_tables(window: pd.DataFrame, names: list[str]) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Multivariate p-values of every pair (row = forecast 1, column = forecast 2) and the
-    univariate p-values per hour of MAIN_PAIRS, for L1 and L2 loss."""
+def dm_tables(
+    window: pd.DataFrame, names: list[str]
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Multivariate p-values of every pair (row = forecast 1, column = forecast 2), the CLAIMS with
+    raw and Holm p-values, and the univariate p-values per hour of MAIN_PAIRS (raw and Holm),
+    for L1 and L2 loss."""
     actual = window["actual"]
     matrix = {
         (norm, row, column): dm.multivariate(actual, window[row], window[column], norm)
@@ -86,7 +109,17 @@ def dm_tables(window: pd.DataFrame, names: list[str]) -> tuple[pd.DataFrame, pd.
         for norm in (1, 2)
         for first, second in MAIN_PAIRS
     }
-    return multivariate[names], pd.DataFrame(hourly)
+    hourly = pd.DataFrame(hourly)
+    hourly = pd.concat({"raw": hourly, "holm": hourly.apply(holm)}, axis=1, names=["p"])
+    claims = pd.DataFrame(
+        [
+            {"norm": norm, "forecast_1": f1, "forecast_2": f2, "p": matrix[(norm, f1, f2)]}
+            for norm in (1, 2)
+            for f1, f2 in CLAIMS
+        ]
+    )
+    claims["p_holm"] = claims.groupby("norm")["p"].transform(holm)
+    return multivariate[names], claims, hourly
 
 
 def main() -> None:
@@ -113,13 +146,15 @@ def main() -> None:
             "scale_reference": baselines.REFERENCE,
             "refit": "rolling origin, monthly refit, expanding window from 2019",
         }
-        log_result(params, metrics, [str(FORECASTS_PATH), str(DM_PATH), str(DM_HOURLY_PATH)])
+        paths = [FORECASTS_PATH, DM_PATH, DM_CLAIMS_PATH, DM_HOURLY_PATH]
+        log_result(params, metrics, [str(path) for path in paths])
         summary[name] = metrics
 
     names = list(window.columns.drop("actual"))
-    multivariate, hourly = dm_tables(window, names)
+    multivariate, claims, hourly = dm_tables(window, names)
     window.to_parquet(FORECASTS_PATH)
     multivariate.round(4).to_csv(DM_PATH)
+    claims.round(4).to_csv(DM_CLAIMS_PATH, index=False)
     hourly.round(4).to_csv(DM_HOURLY_PATH)
     pd.DataFrame(gbm_params).round(3).to_csv(GBM_PARAMS_PATH, index=False)
 
@@ -133,7 +168,10 @@ def main() -> None:
     print(multivariate.loc[1].round(3).to_string())
     print("Hours with p < 0.05 of 24 (univariate):")
     print((hourly < 0.05).sum().to_string())
-    print(f"Files: {FORECASTS_PATH}, {DM_PATH}, {DM_HOURLY_PATH}, {GBM_PARAMS_PATH}")
+    print("Reported claims, DM p-values (raw and Holm):")
+    print(claims.round(3).to_string(index=False))
+    print(f"Files: {FORECASTS_PATH}, {DM_PATH}, {DM_CLAIMS_PATH}, {DM_HOURLY_PATH}")
+    print(f"       {GBM_PARAMS_PATH}")
 
 
 if __name__ == "__main__":

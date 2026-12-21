@@ -67,10 +67,11 @@ so an MAE of 1,411 MW is about 2.7% of it.
 - **Level shift.** Load fell about 8% in 2022. Predicting load minus its recent 168 h mean
   (level-difference target) removes the bias for both model types (ADR 0016, 0017).
 - **Significance.** The chosen model beats every linear model and the raw-target LightGBM
-  (Diebold–Mariano, p < 0.001, L1 and L2 loss). Tuning gives no significant gain (p 0.30), so the
+  (Diebold–Mariano with HAC variance, Holm-corrected p ≤ 0.004, L1 and L2 loss; ADR 0023).
+  Tuning gives no significant gain (p 0.32), so the
   simpler default model is the chosen one (ADR 0019).
-- **Statistical model.** A per-hour SARIMAX equals the chosen model on MAE (DM p 0.35, L1) but
-  makes more large errors (L2: chosen model better, p 0.032). It wins on hours 00–08, whose load
+- **Statistical model.** A per-hour SARIMAX is not significantly different from the chosen model
+  (DM p 0.38 L1, 0.076 L2; ADR 0023). It has a higher RMSE. It wins on hours 00–08, whose load
   of the day before is known at the cut-off, and loses badly on holidays (ADR 0020).
 - **Negative result.** MSTL + ARIMA on the hourly series is worse than the similar-day reference
   (rMAE 1.101). Its error is mostly a daily level error: it carries the value of one hour (08:00 on
@@ -110,10 +111,10 @@ about 2.8% of it.
 **Findings**
 - **Generalisation.** The test MAE is 6% higher than on validation. The ranking holds; every model
   except MSTL + ARIMA beats the reference.
-- **Significance.** The chosen model beats the reference and all linear models (DM p < 0.001).
-  It is not significantly different from SARIMAX (p 0.33, L1).
+- **Significance.** The chosen model beats the reference and all linear models (DM HAC,
+  Holm p ≤ 0.003). It is not significantly different from SARIMAX (p 0.35, L1).
 - **Honest surprise.** LightGBM tuned is significantly better than the chosen default on 2025
-  (p 0.002, L1), but not on 2023–2024 (p 0.30). The chosen model stays as decided: switching now
+  (p 0.003 L1, Holm 0.015; not on L2), but not on 2023–2024 (p 0.32). The chosen model stays as decided: switching now
   would be selection leakage. Part 2 tests the tuned setting again.
 
 ## Data

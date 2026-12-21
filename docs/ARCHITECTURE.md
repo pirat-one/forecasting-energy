@@ -29,7 +29,7 @@ SMARD API ──► src/data/smard.py ──► data/raw/smard/{id}_{region}_hou
    src/models/gbm.py ──► reports/results.csv, reports/gbm_importance.csv, reports/gbm_chosen_params.csv  (ADR 0017)
                                          │
                                          ▼
-   src/evaluation/backtest.py ──► reports/results.csv, reports/backtest_dm_*.csv, reports/backtest_gbm_params.csv
+   src/evaluation/backtest.py ──► reports/results.csv, reports/backtest_dm_*.csv (claims with Holm, ADR 0023), reports/backtest_gbm_params.csv
                               └─► data/processed/backtest_forecasts.parquet  (ADR 0018; input of step 7)
                                          │
                                          ▼

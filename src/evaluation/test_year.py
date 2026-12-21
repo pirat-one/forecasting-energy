@@ -22,6 +22,7 @@ METRICS_PATH = baselines.REPORTS_DIR / "test_metrics.csv"
 DAY_TYPE_PATH = baselines.REPORTS_DIR / "test_mae_by_day_type.csv"
 DM_PATH = baselines.REPORTS_DIR / "test_dm_multivariate.csv"
 DM_HOURLY_PATH = baselines.REPORTS_DIR / "test_dm_univariate.csv"
+DM_CLAIMS_PATH = baselines.REPORTS_DIR / "test_dm_claims.csv"
 
 
 def main() -> None:
@@ -60,12 +61,13 @@ def main() -> None:
     types = report.day_type(features.reindex(window.index))
     by_type = errors.abs().groupby(types).mean().reindex(report.DAY_TYPES).round(0)
     by_type.insert(0, "hours", types.value_counts().reindex(report.DAY_TYPES))
-    multivariate, hourly = backtest.dm_tables(window, names)
+    multivariate, claims, hourly = backtest.dm_tables(window, names)
 
     window.to_parquet(FORECASTS_PATH)
     table.to_csv(METRICS_PATH)
     by_type.to_csv(DAY_TYPE_PATH)
     multivariate.round(4).to_csv(DM_PATH)
+    claims.round(4).to_csv(DM_CLAIMS_PATH, index=False)
     hourly.round(4).to_csv(DM_HOURLY_PATH)
 
     print(f"Test 2025: {len(window)} hours, {len(REFIT_STARTS) - 1} refits")
@@ -82,7 +84,10 @@ def main() -> None:
     ).drop(report.CHOSEN)
     print(f"Multivariate DM p-values, {report.CHOSEN} against each model:")
     print(dm_chosen.round(3).to_string())
-    print(f"Files: {FORECASTS_PATH}, {METRICS_PATH}, {DAY_TYPE_PATH}, {DM_PATH}, {DM_HOURLY_PATH}")
+    print("Reported claims, DM p-values (raw and Holm):")
+    print(claims.round(3).to_string(index=False))
+    print(f"Files: {FORECASTS_PATH}, {METRICS_PATH}, {DAY_TYPE_PATH}")
+    print(f"       {DM_PATH}, {DM_CLAIMS_PATH}, {DM_HOURLY_PATH}")
 
 
 if __name__ == "__main__":

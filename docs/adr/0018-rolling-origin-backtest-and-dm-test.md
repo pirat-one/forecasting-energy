@@ -79,3 +79,5 @@ Diebold–Mariano (DM) test, and which loss the test uses.
 - The tuned grid often picks `min_child_samples` 100 and `learning_rate` 0.03
   (`reports/backtest_gbm_params.csv`), but the gain over the defaults is not significant for diff.
 - Forecasts of all models: `data/processed/backtest_forecasts.parquet` (input of step 7).
+- **Update (ADR 0023):** p-values recomputed with HAC variance and Holm; linear diff vs level and
+  raw tuned vs default (L1) are no longer significant.

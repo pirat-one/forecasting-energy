@@ -146,3 +146,11 @@ Add 3–5 lines at the end of each session: what we did, the key concept, one in
 - **Key concept:** a test set answers "how good is the decision I made", not "which model is
   best". Re-choosing on it is selection leakage and makes the reported number optimistic.
 - **Interview question:** "Your tuned model won on the test year. Why did you not switch to it?"
+
+## 2026-12-21 — Session 13: DM test with HAC variance and Holm (step 8a)
+- **Done:** Newey–West variance (lag 6 on 2023–2024, 5 on 2025) in `dm.py`, Holm over the
+  reported claims; all DM tables recomputed from saved forecasts (ADR 0023).
+- **Findings:** the main claims hold. "Chosen better than SARIMAX on L2" falls (p 0.032 → 0.076).
+- **Key concept:** autocorrelated loss differentials carry less information than N independent
+  days, so the naive variance is too small and p-values are too optimistic.
+- **Interview question:** "Why can a DM test on daily errors be wrong, and how did you fix it?"

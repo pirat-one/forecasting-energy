@@ -39,3 +39,10 @@ def test_training_window_expands_from_the_first_row() -> None:
 
     backtest.run(FEATURES, fake_model, STARTS.tz_convert("UTC"))
     assert sizes == sorted(sizes) and len(set(sizes)) == 3
+
+
+def test_holm_matches_hand_computation() -> None:
+    # sorted 0.01, 0.03, 0.04 -> x3, x2, x1 = 0.03, 0.06, 0.04 -> running max 0.03, 0.06, 0.06
+    p = pd.Series([0.01, 0.04, 0.03], index=["a", "b", "c"])
+    expected = pd.Series([0.03, 0.06, 0.06], index=["a", "b", "c"])
+    pd.testing.assert_series_equal(backtest.holm(p), expected)

@@ -1,7 +1,9 @@
-"""Tests for src/evaluation/dm: match the epftoolbox formula; DST days; direction. No network."""
+"""Tests for src/evaluation/dm: epftoolbox formula (lags 0), HAC variance, DST days, direction.
+No network."""
 
 import numpy as np
 import pandas as pd
+import statsmodels.api as sm
 from scipy import stats
 
 from src.evaluation import dm
@@ -33,9 +35,9 @@ def test_p_values_match_epftoolbox_on_days_without_dst() -> None:
     arrays = [s.to_numpy().reshape(-1, 24) for s in (actual, f1, f2)]
     for norm in (1, 2):
         expected = epftoolbox_dm(*arrays, norm, "multivariate")
-        assert np.isclose(dm.multivariate(actual, f1, f2, norm), expected)
+        assert np.isclose(dm.multivariate(actual, f1, f2, norm, lags=0), expected)
         expected_hourly = epftoolbox_dm(*arrays, norm, "univariate")
-        np.testing.assert_allclose(dm.univariate(actual, f1, f2, norm), expected_hourly)
+        np.testing.assert_allclose(dm.univariate(actual, f1, f2, norm, lags=0), expected_hourly)
 
 
 def test_dst_days_give_one_value_per_day_and_24_hours() -> None:
@@ -51,3 +53,26 @@ def test_small_p_value_means_forecast_2_is_better() -> None:
     better = actual + (f1 - actual) * 0.5
     assert dm.multivariate(actual, f1, better) < 0.01
     assert dm.multivariate(actual, better, f1) > 0.99
+
+
+def ar1(n: int, phi: float, mean: float, seed: int) -> pd.Series:
+    rng = np.random.default_rng(seed)
+    x = np.zeros(n)
+    for t in range(1, n):
+        x[t] = phi * x[t - 1] + rng.normal()
+    return pd.Series(mean + x)
+
+
+def test_hac_statistic_matches_statsmodels() -> None:
+    d = ar1(731, 0.5, 0.1, seed=3)
+    lags = dm.newey_west_lags(len(d))
+    assert lags == 6
+    fit = sm.OLS(d.to_numpy(), np.ones(len(d))).fit(
+        cov_type="HAC", cov_kwds={"maxlags": lags, "use_correction": False}
+    )
+    assert np.isclose(dm.p_value(d), 1 - stats.norm.cdf(fit.tvalues[0]))
+
+
+def test_hac_p_value_is_larger_with_positive_autocorrelation() -> None:
+    d = ar1(731, 0.5, 0.1, seed=4)
+    assert dm.p_value(d) > dm.p_value(d, lags=0)
