@@ -27,6 +27,9 @@ PERIOD_END = pd.Timestamp("2026-01-01", tz="Europe/Berlin").tz_convert("UTC")
 # SMARD filter id -> (region, column name in the common schema).
 SERIES = {
     410: ("DE", "load_mw"),
+    # TSO day-ahead total load forecast, Germany without Luxembourg = ENTSO-E A65 (ADR 0024).
+    # Benchmark only: its publication time is not verified, so it is not a model feature.
+    411: ("DE", "tso_load_forecast_mw"),
     4169: ("DE-LU", "price_eur_mwh"),
     122: ("DE-LU", "total_generation_forecast_mw"),
     123: ("DE-LU", "wind_onshore_forecast_mw"),
