@@ -49,7 +49,8 @@ Structure, environment, CI, ADRs 0001–0010, docs. ⏸ *New session.*
    - 8a. DM test with HAC (Newey–West) variance and a Holm correction for many comparisons;
      recompute every DM table. ✅ (ADR 0023) Chosen vs SARIMAX on L2 is no longer significant.
    - 8b. Professional benchmark: ENTSO-E day-ahead total load forecast on the same windows.
-     **Check first:** ENTSO-E token in `.env` or the environment secrets; allowed host.
+     ✅ (ADR 0024) SMARD 411 = ENTSO-E forecast for Germany. TSO rMAE 0.80 / 0.81, chosen model
+     significantly better on both windows. Open: publication time (needs the ENTSO-E token).
    - 8c. Probabilistic forecast: P10/P50/P90, pinball loss, coverage; calibrated on backtest residuals.
    - 8d. Business metric: imbalance cost with the German imbalance price (reBAP).
      **Check first:** source, licence and history of reBAP; fall back to peak-hour error if not usable.
