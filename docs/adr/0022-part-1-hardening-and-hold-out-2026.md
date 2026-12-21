@@ -36,4 +36,5 @@ After ADR 0021, 2025 is used: any model or feature judged on it is selection lea
 ## Consequences
 - ROADMAP steps 8a–8g and 9a–9f. Part 2 starts after step 9.
 - The Christmas period is not in the hold-out; its error is reported on 2023–2025 only.
+- The Christmas period of December 2026 is scored later, as an addendum, when its data is available.
 - New network hosts and the ENTSO-E token are needed (owner approves each one).

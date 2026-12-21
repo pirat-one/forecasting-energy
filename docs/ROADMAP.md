@@ -65,6 +65,7 @@ Structure, environment, CI, ADRs 0001–0010, docs. ⏸ *New session.*
    - 9c. Combination of SARIMAX and LightGBM.
    - 9d. Re-select the model on 2023–2025, with the HAC DM test of 8a.
    - 9e. Write the rules, then score 2026-01-01 to 2026-11-30 once (as ADR 0021).
+     Score the Christmas period of December 2026 later, as an addendum, when its data is available.
    - 9f. Final README results. **Part 1 done.** ⏸
 
 ## Part 2 — Day-ahead price forecasting (DE-LU, SMARD series 4169)
