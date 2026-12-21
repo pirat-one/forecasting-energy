@@ -25,3 +25,5 @@ and its consequences. Records are never deleted. If a decision changes, a new AD
 | [0018](0018-rolling-origin-backtest-and-dm-test.md) | Rolling-origin backtest (monthly refit, expanding window) and Diebold–Mariano test | Accepted |
 | [0019](0019-results-chosen-model-and-closed-test-year.md) | Results of Part 1: chosen model (LightGBM diff, default), test year stays closed | Accepted |
 | [0020](0020-statistical-models-per-hour-sarimax.md) | Statistical models: per-hour SARIMAX, then MSTL + ARIMA | Accepted |
+| [0021](0021-test-year-2025-scored-once.md) | Test year 2025: all deployable models, scored once with the backtest protocol | Accepted |
+| [0022](0022-part-1-hardening-and-hold-out-2026.md) | Part 1 hardening (steps 8–9), new hold-out 2026-01 to 2026-11, imbalance-cost metric | Accepted |

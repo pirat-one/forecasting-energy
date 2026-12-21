@@ -44,7 +44,28 @@ Structure, environment, CI, ADRs 0001–0010, docs. ⏸ *New session.*
    Part 1 (after the statsmodels models of step 5, or after the owner skips them). ⏸
    - **7b. Test year 2025 (ADR 0021)** ✅ — All deployable models, scored once with the backtest
      protocol. Chosen model rMAE 0.628 (validation 0.579); the ranking holds. LightGBM tuned is
-     significantly better on 2025 (p 0.002), but the chosen model does not change. **Part 1 done.** ⏸
+     significantly better on 2025 (p 0.002), but the chosen model does not change. ⏸
+8. **Evaluation hardening (ADR 0022)** — No new model information; fix the measurement first.
+   - 8a. DM test with HAC (Newey–West) variance and a Holm correction for many comparisons;
+     recompute every DM table.
+   - 8b. Professional benchmark: ENTSO-E day-ahead total load forecast on the same windows.
+     **Check first:** ENTSO-E token in `.env` or the environment secrets; allowed host.
+   - 8c. Probabilistic forecast: P10/P50/P90, pinball loss, coverage; calibrated on backtest residuals.
+   - 8d. Business metric: imbalance cost with the German imbalance price (reBAP).
+     **Check first:** source, licence and history of reBAP; fall back to peak-hour error if not usable.
+   - 8e. Explanation of the chosen model with SHAP.
+   - 8f. `report.py` for any window: residual analysis and figures for 2025 too.
+   - 8g. Check the load vintage and the +4 h publication delay; README section "Limitations". ⏸
+9. **New information and final test (ADR 0022)** — Development window 2023–2025, hold-out 2026.
+   - 9a. Extend the data to 2026-11-30 (ADR 0003 period, download, snapshot of ADR 0013);
+     backtest on 2023–2025 (36 refits).
+   - 9b. Weather features from a historical *forecast* archive, issued before the cut-off:
+     temperature, and irradiance for the 10:00–16:00 error peak (rooftop PV). ADR for the source.
+     **Check first:** archive history depth and allowed hosts.
+   - 9c. Combination of SARIMAX and LightGBM.
+   - 9d. Re-select the model on 2023–2025, with the HAC DM test of 8a.
+   - 9e. Write the rules, then score 2026-01-01 to 2026-11-30 once (as ADR 0021).
+   - 9f. Final README results. **Part 1 done.** ⏸
 
 ## Part 2 — Day-ahead price forecasting (DE-LU, SMARD series 4169)
 
